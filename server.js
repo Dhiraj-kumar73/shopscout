@@ -12,8 +12,13 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-// ─── PRODUCT AUTO-DETECTOR & EXTRACTOR API ───
-const { extractProductDetails, resolveDirectAmazonUrl } = require('./services/productExtractor');
+// ─── Product Auto-Detector & Extractor Services ───
+const { 
+  extractProductDetails, 
+  resolveDirectAmazonUrl,
+  getCategoryPresets, 
+  searchAmazonProducts 
+} = require('./services/productExtractor');
 
 /**
  * POST /api/products/auto-detect
@@ -22,8 +27,6 @@ const { extractProductDetails, resolveDirectAmazonUrl } = require('./services/pr
  */
 app.post('/api/products/auto-detect', async (req, res) => {
   try {
-    delete require.cache[require.resolve('./services/productExtractor')];
-    const { extractProductDetails } = require('./services/productExtractor');
     const { url, amazonUrl } = req.body;
     const targetUrl = url || amazonUrl;
 
@@ -49,13 +52,11 @@ app.post('/api/products/auto-detect', async (req, res) => {
 /**
  * GET /api/products/auto-detect?url=...
  */
-app.all('/api/products/auto-detect', async (req, res) => {
+app.get('/api/products/auto-detect', async (req, res) => {
   try {
-    delete require.cache[require.resolve('./services/productExtractor')];
-    const { extractProductDetails } = require('./services/productExtractor');
-    const url = req.body?.url || req.query?.url;
+    const url = req.query.url;
     if (!url) {
-      return res.status(400).json({ success: false, message: 'Please provide a url.' });
+      return res.status(400).json({ success: false, message: 'Please provide a url query parameter.' });
     }
 
     const data = await extractProductDetails(url);
@@ -79,8 +80,6 @@ app.all('/api/products/auto-detect', async (req, res) => {
  */
 app.post('/api/products/bulk-import-links', async (req, res) => {
   try {
-    delete require.cache[require.resolve('./services/productExtractor')];
-    const { extractProductDetails } = require('./services/productExtractor');
     const { urls } = req.body;
 
     if (!Array.isArray(urls) || urls.length === 0) {
@@ -200,8 +199,6 @@ app.post('/api/products/bulk-import-links', async (req, res) => {
  */
 app.post('/api/products/bulk-import-category', async (req, res) => {
   try {
-    delete require.cache[require.resolve('./services/productExtractor')];
-    const { getCategoryPresets, searchAmazonProducts, extractProductDetails } = require('./services/productExtractor');
     const { category = 'Mobiles', count = 6, keyword = '' } = req.body;
 
     const limit = Math.min(Math.max(Number(count) || 6, 1), 15);
@@ -417,7 +414,7 @@ app.get('/api/products/sync-status', (req, res) => {
   });
 });
 
-// ─── PERMANENT PRODUCT STORAGE VAULT (DHIRAJ KUMAR FOUNDER SUITE) ───
+// ─── Permanent Product Storage Vault (Admin Persistent Store) ───
 const PRODUCTS_JSON_PATH = path.join(__dirname, 'data', 'products.json');
 const USER_PERMANENT_PATH = path.join(__dirname, 'data', 'user_products_permanent.json');
 const PRODUCTS_BACKUP_PATH = path.join(__dirname, 'data', 'products.backup.json');

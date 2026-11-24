@@ -46,36 +46,88 @@ document.addEventListener("DOMContentLoaded", async function() {
 
   if (!Array.isArray(allProducts)) allProducts = [];
 
-  // 1. Render Today Best Deals Grid (Top 10 curated deals)
-  var dealsGrid = document.getElementById("home-deals-grid");
-  if (dealsGrid) {
-    var deals = allProducts.filter(function(p) { return p.isDeal || (p.discount && p.discount >= 15); });
-    var toRender = (deals.length > 0 ? deals : allProducts).slice(0, 6);
-    if (toRender.length > 0) {
-      dealsGrid.innerHTML = toRender.map(function(p) { return renderProductCard(p); }).join("");
-    } else {
-      dealsGrid.innerHTML = "<div style=\"grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)\"><p>No deals found. <a href=\"pages/products.html\" style=\"color:var(--primary);font-weight:700;\">Browse All</a></p></div>";
+  /**
+   * Smart Category Balancer & Fresh Arrivals Prioritizer
+   * Ensures homepage shows a rich, multi-category mix (Mobiles, Audio, Watches, Fashion, Gadgets, Home)
+   * while prioritizing newly added products at the very top!
+   */
+  function getDiverseProducts(products, maxCount, opts) {
+    if (!Array.isArray(products) || products.length === 0) return [];
+    var count = maxCount || 8;
+    opts = opts || {};
+    var result = [];
+    var seenIds = new Set();
+    var seenCategories = {};
+
+    // 1. Newly added / fresh items at the top (top slots)
+    var freshCount = opts.freshCount !== undefined ? opts.freshCount : 2;
+    var addedFresh = 0;
+    for (var i = 0; i < products.length; i++) {
+      if (addedFresh >= freshCount) break;
+      var p = products[i];
+      if (!seenIds.has(p.id)) {
+        result.push(p);
+        seenIds.add(p.id);
+        var cat = p.category || 'Other';
+        seenCategories[cat] = (seenCategories[cat] || 0) + 1;
+        addedFresh++;
+      }
     }
+
+    // 2. Pick top items from key distinct categories
+    var targetCategories = opts.targetCategories ? opts.targetCategories.slice() : ['Mobiles', 'Audio', 'Watches', 'Fashion', 'Gadgets', 'Home & Kitchen'];
+    if (opts.shuffleCategory) {
+      targetCategories.sort(function() { return 0.5 - Math.random(); });
+    }
+
+    for (var c = 0; c < targetCategories.length; c++) {
+      if (result.length >= count) break;
+      var targetCat = targetCategories[c].toLowerCase();
+      var catProd = products.find(function(item) {
+        return !seenIds.has(item.id) && (item.category || '').toLowerCase() === targetCat;
+      });
+      if (catProd) {
+        result.push(catProd);
+        seenIds.add(catProd.id);
+        var catName = catProd.category || 'Other';
+        seenCategories[catName] = (seenCategories[catName] || 0) + 1;
+      }
+    }
+
+    // 3. Round-robin through remaining items to fill to count, maintaining diversity
+    for (var j = 0; j < products.length; j++) {
+      if (result.length >= count) break;
+      var item = products[j];
+      if (!seenIds.has(item.id)) {
+        var itemCat = item.category || 'Other';
+        if ((seenCategories[itemCat] || 0) < 2) {
+          result.push(item);
+          seenIds.add(item.id);
+          seenCategories[itemCat] = (seenCategories[itemCat] || 0) + 1;
+        }
+      }
+    }
+
+    // 4. Fill any remaining slots
+    for (var k = 0; k < products.length; k++) {
+      if (result.length >= count) break;
+      var rem = products[k];
+      if (!seenIds.has(rem.id)) {
+        result.push(rem);
+        seenIds.add(rem.id);
+      }
+    }
+
+    return result;
   }
 
-  // 2. Render Trending Products Grid (Top 6 trending)
-  var trendingGrid = document.getElementById("trending-products-grid");
-  if (trendingGrid) {
-    var trending = allProducts.filter(function(p) { return p.isTrending; });
-    var toShow = (trending.length > 0 ? trending : allProducts).slice(0, 6);
-    if (toShow.length > 0) {
-      trendingGrid.innerHTML = toShow.map(function(p) { return renderProductCard(p); }).join("");
-    } else {
-      trendingGrid.innerHTML = "<div style=\"grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)\"><p>No products yet. <a href=\"pages/products.html\" style=\"color:var(--primary);font-weight:700;\">View All</a></p></div>";
-    }
-  }
-
-  // 3. Price Range Filter (Top 6 in selected range)
+  // 1. Price Range Filter (Diverse 8 in selected range)
   var priceRangeGrid = document.getElementById("price-range-products-grid");
   var priceActiveTitle = document.getElementById("price-range-active-title");
   var priceActiveText = document.getElementById("price-range-active-text");
   var priceBtns = document.querySelectorAll("#price-range-buttons .price-range-card");
   var catalogLink = document.getElementById("price-range-view-catalog-link");
+  var currentPriceRangeIds = new Set();
 
   function renderPriceRange(min, max, label) {
     if (!priceRangeGrid) return;
@@ -87,94 +139,191 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (filtered.length === 0) {
       priceRangeGrid.innerHTML = "<div style=\"grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)\"><p>No products in this range. <a href=\"pages/products.html\" style=\"color:var(--primary);font-weight:700;\">View All</a></p></div>";
     } else {
-      var topFiltered = filtered.slice(0, 6);
+      var topFiltered = getDiverseProducts(filtered, 8, { freshCount: 1 });
+      currentPriceRangeIds.clear();
+      topFiltered.forEach(function(p) { currentPriceRangeIds.add(p.id); });
       priceRangeGrid.innerHTML = topFiltered.map(function(p) { return renderProductCard(p); }).join("");
     }
   }
 
-  priceBtns.forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      priceBtns.forEach(function(b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      renderPriceRange(parseInt(btn.dataset.min) || 0, parseInt(btn.dataset.max) || 999999, btn.dataset.label || "");
+  // Initial render of Section 7 Price Range
+  renderPriceRange(0, 999999, "All Best Deals");
+
+  // 2. Render Today Best Deals Grid with Category Switcher (Section 8)
+  var dealsGrid = document.getElementById("home-deals-grid");
+  var dealCatTabs = document.querySelectorAll(".home-deals-tab");
+  var currentDealsCat = "all";
+  var isShowingAllDeals = false;
+
+  function renderTodayDeals(cat, showFull) {
+    if (!dealsGrid) return;
+    currentDealsCat = cat || "all";
+    if (showFull !== undefined) {
+      isShowingAllDeals = showFull;
+    } else {
+      isShowingAllDeals = false;
+    }
+
+    var toRender = [];
+    var totalAvailable = 0;
+
+    // Calculate 70% of total catalog on initial load
+    var count70 = Math.max(24, Math.ceil(allProducts.length * 0.70));
+
+    if (currentDealsCat === "all") {
+      var pool = allProducts;
+      totalAvailable = pool.length;
+      var renderLimit = isShowingAllDeals ? pool.length : Math.min(pool.length, count70);
+      toRender = getDiverseProducts(pool, renderLimit, {
+        freshCount: 15,
+        targetCategories: ['Mobiles', 'Laptops', 'Audio', 'Watches', 'Gaming', 'Fashion', 'Home & Kitchen', 'Gadgets']
+      });
+    } else if (currentDealsCat === "fresh") {
+      var freshPool = allProducts.filter(function(p) {
+        return p.isUserCreated || (p.id && (String(p.id).startsWith('prod-179552') || String(p.id).startsWith('prod-179124')));
+      });
+      if (freshPool.length === 0) freshPool = allProducts.slice(0, 30);
+      totalAvailable = freshPool.length;
+      var renderLimit = isShowingAllDeals ? freshPool.length : Math.min(freshPool.length, Math.max(16, Math.ceil(freshPool.length * 0.70)));
+      toRender = freshPool.slice(0, renderLimit);
+    } else {
+      var catPool = allProducts.filter(function(p) {
+        return (p.category || '').toLowerCase() === currentDealsCat.toLowerCase();
+      });
+      totalAvailable = catPool.length;
+      var renderLimit = isShowingAllDeals ? catPool.length : Math.min(catPool.length, Math.max(12, Math.ceil(catPool.length * 0.70)));
+      toRender = catPool.slice(0, renderLimit);
+    }
+
+    var remaining = totalAvailable - toRender.length;
+
+    if (toRender.length > 0) {
+      var cardsHtml = toRender.map(function(p) { return renderProductCard(p); }).join("");
+      var loadMoreHtml = remaining > 0 ? `
+        <div class="home-load-more-wrap" style="grid-column: 1 / -1; text-align: center; padding: 2rem 0 0.5rem;">
+          <button type="button" class="btn btn-outline" id="btn-home-load-remaining" style="border-radius: var(--radius-full); padding: 0.65rem 2.25rem; font-weight: 700; gap: 0.5rem; display: inline-flex; align-items: center; border-color: var(--primary); color: var(--primary); background: var(--surface); cursor: pointer;">
+            <i class="fa-solid fa-arrow-down"></i> View Remaining Products (${remaining} more)
+          </button>
+        </div>
+      ` : '';
+      dealsGrid.innerHTML = cardsHtml + loadMoreHtml;
+
+      var loadBtn = document.getElementById("btn-home-load-remaining");
+      if (loadBtn) {
+        loadBtn.addEventListener("click", function() {
+          renderTodayDeals(currentDealsCat, true);
+        });
+      }
+    } else {
+      dealsGrid.innerHTML = "<div style=\"grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)\"><p>No deals found for this category. <a href=\"pages/products.html\" style=\"color:var(--primary);font-weight:700;\">Browse All</a></p></div>";
+    }
+  }
+
+  // Bind Category Switcher tabs
+  dealCatTabs.forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      dealCatTabs.forEach(function(t) {
+        t.classList.remove("active");
+      });
+      tab.classList.add("active");
+      renderTodayDeals(tab.dataset.cat);
     });
   });
 
-  // 4. Auto-Gliding Rail Engine ("Chalta rahe our dikhta rahe")
+  // Initial render of Section 8 Deals (100% Unique, Non-Overlapping)
+  renderTodayDeals("all");
+
+  // 4. Infinite Smooth Continuous Glider ("Chalta rahe continuous marquee")
   var priceTrack = document.getElementById("price-range-buttons");
   var prevBtn = document.getElementById("price-slider-prev");
   var nextBtn = document.getElementById("price-slider-next");
 
-  if (priceTrack && window.innerWidth >= 768) {
+  if (priceTrack) {
+    // Clone cards to create an infinite, seamless seamless loop track
+    var originalChildren = Array.from(priceTrack.children);
+    originalChildren.forEach(function(card) {
+      var clone = card.cloneNode(true);
+      priceTrack.appendChild(clone);
+    });
+
+    // Delegated click handler for all cards (both original and cloned)
+    priceTrack.addEventListener("click", function(e) {
+      var btn = e.target.closest(".price-range-card");
+      if (!btn) return;
+      var rangeVal = btn.dataset.range;
+      var allCards = priceTrack.querySelectorAll(".price-range-card");
+      allCards.forEach(function(b) {
+        if (b.dataset.range === rangeVal) {
+          b.classList.add("active");
+        } else {
+          b.classList.remove("active");
+        }
+      });
+      renderPriceRange(parseInt(btn.dataset.min) || 0, parseInt(btn.dataset.max) || 999999, btn.dataset.label || "");
+    });
+
+    priceTrack.style.scrollBehavior = "auto";
     var isGlidingPaused = false;
-    var glideTimer = null;
-    var glideSpeed = 1.75; // brisk, lively, and smooth gliding speed
-    var isResetting = false;
+    var glideResumeTimer = null;
+    var glideSpeed = 1.0; // Steady, calm continuous glide
 
     function glideTick() {
-      if (!isGlidingPaused && !isResetting && priceTrack) {
-        var maxScroll = priceTrack.scrollWidth - priceTrack.clientWidth;
-        if (maxScroll > 15) {
-          if (priceTrack.scrollLeft >= maxScroll - 2) {
-            // Reached the end: quick pause, then smoothly glide back to start
-            isResetting = true;
-            setTimeout(function() {
-              if (priceTrack) {
-                priceTrack.scrollTo({ left: 0, behavior: "smooth" });
-              }
-              setTimeout(function() {
-                isResetting = false;
-              }, 900);
-            }, 700);
-          } else {
-            priceTrack.scrollLeft += glideSpeed;
+      if (!isGlidingPaused && priceTrack) {
+        var halfScroll = priceTrack.scrollWidth / 2;
+        if (halfScroll > 50) {
+          priceTrack.scrollLeft += glideSpeed;
+          // When scrolled past half the duplicate track, seamlessly loop without any stutter
+          if (priceTrack.scrollLeft >= halfScroll) {
+            priceTrack.scrollLeft -= halfScroll;
           }
         }
       }
       requestAnimationFrame(glideTick);
     }
-
-    // Start auto-gliding quickly
-    setTimeout(function() {
-      requestAnimationFrame(glideTick);
-    }, 400);
+    requestAnimationFrame(glideTick);
 
     function pauseGlide() {
       isGlidingPaused = true;
-      if (glideTimer) clearTimeout(glideTimer);
+      if (glideResumeTimer) clearTimeout(glideResumeTimer);
     }
 
     function resumeGlide(delay) {
-      if (glideTimer) clearTimeout(glideTimer);
-      glideTimer = setTimeout(function() {
+      if (glideResumeTimer) clearTimeout(glideResumeTimer);
+      glideResumeTimer = setTimeout(function() {
         isGlidingPaused = false;
-      }, delay || 1200);
+      }, delay || 700);
     }
 
-    // Pause on hover or touch
+    // Touch and mouse interactions pause momentarily and then resume
     priceTrack.addEventListener("mouseenter", pauseGlide);
-    priceTrack.addEventListener("mouseleave", function() { resumeGlide(800); });
+    priceTrack.addEventListener("mouseleave", function() { resumeGlide(300); });
     priceTrack.addEventListener("touchstart", pauseGlide, { passive: true });
-    priceTrack.addEventListener("touchend", function() { resumeGlide(1500); });
-
-    // Also pause on manual drag or scroll
+    priceTrack.addEventListener("touchend", function() { resumeGlide(1000); });
     priceTrack.addEventListener("pointerdown", pauseGlide);
-    priceTrack.addEventListener("pointerup", function() { resumeGlide(1500); });
+    priceTrack.addEventListener("pointerup", function() { resumeGlide(1000); });
 
     // Slider arrows
     if (prevBtn) {
       prevBtn.addEventListener("click", function() {
         pauseGlide();
-        priceTrack.scrollBy({ left: -220, behavior: "smooth" });
-        resumeGlide(3500);
+        priceTrack.scrollLeft -= 240;
+        var halfScroll = priceTrack.scrollWidth / 2;
+        if (priceTrack.scrollLeft < 0) {
+          priceTrack.scrollLeft += halfScroll;
+        }
+        resumeGlide(2000);
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener("click", function() {
         pauseGlide();
-        priceTrack.scrollBy({ left: 220, behavior: "smooth" });
-        resumeGlide(3500);
+        priceTrack.scrollLeft += 240;
+        var halfScroll = priceTrack.scrollWidth / 2;
+        if (priceTrack.scrollLeft >= halfScroll) {
+          priceTrack.scrollLeft -= halfScroll;
+        }
+        resumeGlide(2000);
       });
     }
   }
@@ -201,6 +350,8 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     // Sync all search inputs on page
     headerInputs.forEach(function(inp) { inp.value = query; });
+    var heroSearchInput = document.getElementById("hero-live-search");
+    if (heroSearchInput) heroSearchInput.value = query;
 
     var matches = ShopScout.fuzzySearch(allProducts, query);
     if (queryLabel) queryLabel.textContent = query;
@@ -219,10 +370,10 @@ document.addEventListener("DOMContentLoaded", async function() {
             <i class="fa-solid fa-magnifying-glass-arrow-right"></i>
           </div>
           <h3 style="font-weight: 800; font-size: 1.35rem; color: var(--text); margin-bottom: 0.6rem;">
-            "${safeQuery}" ke liye koi product nahi mila
+            No products found for "${safeQuery}"
           </h3>
           <p style="color: var(--muted); font-size: 0.92rem; max-width: 540px; margin: 0 auto 1.5rem; line-height: 1.6;">
-            Aapka search kiya gaya item catalog me uplabdh nahi hai. Kripya spelling check karein ya neeche diye gaye popular categories me se chuney:
+            We couldn't find any items matching your search query. Please verify the spelling or browse top trending categories below:
           </p>
           
           <!-- Quick Clickable Category Suggestions -->
@@ -296,6 +447,8 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (!searchSection) return;
     searchSection.style.display = "none";
     headerInputs.forEach(function(inp) { inp.value = ""; });
+    var heroInput = document.getElementById("hero-live-search");
+    if (heroInput) heroInput.value = "";
     var deptSelect = document.getElementById("header-dept-select");
     if (deptSelect) deptSelect.value = "";
     try {
@@ -308,6 +461,16 @@ document.addEventListener("DOMContentLoaded", async function() {
 
   if (clearBtn) {
     clearBtn.addEventListener("click", window.clearHomeSearch);
+  }
+
+  var heroLiveSearchEl = document.getElementById("hero-live-search");
+  if (heroLiveSearchEl) {
+    heroLiveSearchEl.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        window.executeHomeSearch(this.value);
+      }
+    });
   }
 
   // Check if URL has ?q= on initial page load

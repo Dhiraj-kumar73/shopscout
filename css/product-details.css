@@ -1810,6 +1810,65 @@
   background: rgba(255,255,255,0.03);
 }
 
+/* ─── Price History Chart Guide & Legend ─── */
+.ph-chart-guide {
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ph-guide-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.ph-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ph-guide-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ph-guide-dot.blue { background: #2563eb; }
+.ph-guide-dot.green { background: #10b981; }
+.ph-guide-dot.current { background: #8b5cf6; }
+
+.ph-guide-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ph-guide-note i {
+  color: var(--primary);
+}
+
+[data-theme="dark"] .ph-chart-guide {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
 /* ── Responsive ── */
 @media (max-width: 680px) {
   .ph-kpi-row {

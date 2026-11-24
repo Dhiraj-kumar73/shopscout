@@ -24,7 +24,7 @@ const ProductService = {
       return this._cache.filter(p => !deletedIds.includes(String(p.id)));
     }
 
-    // 2. SessionStorage cache for ultra-fast (sub-millisecond) page transitions
+    // 2. Check sessionStorage to avoid re-fetching data on page change
     try {
       const sessionData = sessionStorage.getItem('shopscout_cached_catalog');
       if (sessionData) {
@@ -274,7 +274,13 @@ function renderProductCard(product) {
 
   const discountVal = product.discount || (product.originalPrice && product.originalPrice > product.price ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0);
   const discountBadge = discountVal > 0 ? `<span class="card-badge-discount"><i class="fa-solid fa-bolt"></i> ${discountVal}% OFF</span>` : '';
-  const hotBadge = product.badge ? `<span class="card-badge-hot">${product.badge}</span>` : '';
+  const isNewlyAdded = Boolean(product.isUserCreated || (product.id && (String(product.id).startsWith('prod-179552') || String(product.id).startsWith('prod-179124'))));
+  let hotBadge = '';
+  if (isNewlyAdded) {
+    hotBadge = `<span class="card-badge-hot" style="background: linear-gradient(135deg, #10B981, #059669); color: #fff; font-weight: 700; box-shadow: 0 2px 8px rgba(16,185,129,0.3);"><i class="fa-solid fa-sparkles"></i> New</span>`;
+  } else if (product.badge) {
+    hotBadge = `<span class="card-badge-hot">${product.badge}</span>`;
+  }
   const savingsNum = product.originalPrice && product.originalPrice > product.price ? (product.originalPrice - product.price) : 0;
   const savingsBadge = savingsNum > 0 ? `<span class="product-savings-pill">Save ${ShopScout.formatPrice(savingsNum)}</span>` : (discountVal > 0 ? `<span class="product-savings-pill">${discountVal}% Off</span>` : '');
 

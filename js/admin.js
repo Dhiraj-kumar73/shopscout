@@ -16,7 +16,198 @@ const getAdminApiBase = () => {
 };
 
 const AdminController = {
+  // ─── Administrator Passcode Security Gate ─────────────────────────────────
+  PASSCODE: '325332',
+  AUTH_KEY: 'shopscout_admin_auth',
+
+  isAuthenticated() {
+    try {
+      const s = sessionStorage.getItem(this.AUTH_KEY);
+      const l = localStorage.getItem(this.AUTH_KEY);
+      return s === 'auth_325332' || l === 'auth_325332';
+    } catch (e) {
+      return false;
+    }
+  },
+
+  setAuthenticated() {
+    try {
+      sessionStorage.setItem(this.AUTH_KEY, 'auth_325332');
+      localStorage.setItem(this.AUTH_KEY, 'auth_325332');
+    } catch (e) {}
+  },
+
+  logout() {
+    try {
+      sessionStorage.removeItem(this.AUTH_KEY);
+      localStorage.removeItem(this.AUTH_KEY);
+    } catch (e) {}
+    window.location.reload();
+  },
+
+  checkAuth() {
+    if (this.isAuthenticated()) {
+      const existingOverlay = document.getElementById('admin-auth-overlay');
+      if (existingOverlay) existingOverlay.remove();
+      this.injectLogoutButton();
+      return true;
+    }
+
+    this.renderLockScreen();
+    return false;
+  },
+
+  renderLockScreen() {
+    if (document.getElementById('admin-auth-overlay')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'admin-auth-overlay';
+    overlay.className = 'admin-auth-overlay';
+    overlay.innerHTML = `
+      <div class="admin-auth-card">
+        <span class="admin-auth-badge"><i class="fa-solid fa-shield-halved"></i> Protected Area</span>
+        <div class="admin-auth-icon-wrap">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 class="admin-auth-title">Admin Passcode</h2>
+        <p class="admin-auth-subtitle">Enter your 6-digit administrator passcode to access the ShopScout control panel.</p>
+        
+        <form id="admin-passcode-form" onsubmit="event.preventDefault(); AdminController.handlePasscodeSubmit();">
+          <div class="admin-auth-input-wrap">
+            <input 
+              type="password" 
+              id="admin-passcode-input" 
+              class="admin-auth-input" 
+              maxlength="6" 
+              inputmode="numeric" 
+              pattern="[0-9]*"
+              placeholder="••••••" 
+              autocomplete="current-password"
+              autofocus
+            >
+            <button type="button" class="admin-auth-eye-btn" id="btn-toggle-passcode" title="Show/Hide Passcode" onclick="AdminController.togglePasscodeVisibility()">
+              <i class="fa-regular fa-eye" id="passcode-eye-icon"></i>
+            </button>
+          </div>
+
+          <div id="admin-auth-msg" class="admin-auth-msg"></div>
+
+          <button type="submit" class="admin-auth-btn" id="btn-unlock-dashboard">
+            <i class="fa-solid fa-key"></i> Unlock Dashboard
+          </button>
+        </form>
+
+        <a href="../index.html" class="admin-auth-back-link">
+          <i class="fa-solid fa-arrow-left"></i> Return to ShopScout Store
+        </a>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    setTimeout(() => {
+      const inp = document.getElementById('admin-passcode-input');
+      if (inp) inp.focus();
+    }, 100);
+  },
+
+  togglePasscodeVisibility() {
+    const inp = document.getElementById('admin-passcode-input');
+    const icon = document.getElementById('passcode-eye-icon');
+    if (!inp) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      if (icon) icon.className = 'fa-regular fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      if (icon) icon.className = 'fa-regular fa-eye';
+    }
+  },
+
+  handlePasscodeSubmit() {
+    const inp = document.getElementById('admin-passcode-input');
+    const msg = document.getElementById('admin-auth-msg');
+    const btn = document.getElementById('btn-unlock-dashboard');
+    if (!inp) return;
+
+    const entered = inp.value.trim();
+
+    if (entered === this.PASSCODE) {
+      if (msg) {
+        msg.className = 'admin-auth-msg success';
+        msg.innerHTML = '<i class="fa-solid fa-circle-check"></i> Access Granted! Unlocking...';
+      }
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading...';
+        btn.disabled = true;
+      }
+      inp.classList.remove('error');
+
+      this.setAuthenticated();
+
+      setTimeout(() => {
+        const overlay = document.getElementById('admin-auth-overlay');
+        if (overlay) {
+          overlay.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          overlay.style.opacity = '0';
+          overlay.style.transform = 'scale(0.98)';
+          setTimeout(() => {
+            overlay.remove();
+            this.renderAdminUI();
+          }, 300);
+        } else {
+          this.renderAdminUI();
+        }
+      }, 400);
+    } else {
+      inp.classList.add('error');
+      if (msg) {
+        msg.className = 'admin-auth-msg error';
+        msg.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Incorrect Passcode. Please try again.';
+      }
+      inp.value = '';
+      inp.focus();
+      setTimeout(() => {
+        inp.classList.remove('error');
+      }, 500);
+    }
+  },
+
+  injectLogoutButton() {
+    const footer = document.querySelector('.admin-sidebar-footer');
+    if (footer && !document.getElementById('btn-admin-logout')) {
+      const logoutBtn = document.createElement('button');
+      logoutBtn.id = 'btn-admin-logout';
+      logoutBtn.type = 'button';
+      logoutBtn.className = 'btn btn-outline btn-sm';
+      logoutBtn.style.cssText = 'width: 100%; margin-bottom: 0.6rem; justify-content: center; color: #ef4444; border-color: rgba(239,68,68,0.3); background: rgba(239,68,68,0.06); font-weight: 700; cursor: pointer;';
+      logoutBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Lock Dashboard';
+      logoutBtn.onclick = () => AdminController.logout();
+      footer.insertBefore(logoutBtn, footer.firstChild);
+    }
+
+    const topbarActions = document.querySelector('.admin-topbar > div:last-child');
+    if (topbarActions && !document.getElementById('btn-topbar-logout')) {
+      const topLogout = document.createElement('button');
+      topLogout.id = 'btn-topbar-logout';
+      topLogout.type = 'button';
+      topLogout.className = 'header-action-btn';
+      topLogout.title = 'Lock Dashboard & Logout';
+      topLogout.style.color = '#ef4444';
+      topLogout.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
+      topLogout.onclick = () => AdminController.logout();
+      topbarActions.appendChild(topLogout);
+    }
+  },
+
   async init() {
+    if (!this.checkAuth()) {
+      return;
+    }
+    this.renderAdminUI();
+  },
+
+  renderAdminUI() {
     this.initDashboardKPIs();
     this.initProductsTable();
     this.initCategoriesTable();
@@ -24,6 +215,7 @@ const AdminController = {
     this.initUsersTable();
     this.initAnalytics();
     this.initAffiliateModal();
+    this.injectLogoutButton();
   },
 
   // ─── Affiliate Configuration Modal ───────────────────────────────────────
@@ -230,7 +422,11 @@ const AdminController = {
     this.applyFilters = () => {
       let list = [...(this.allProducts || [])];
       if (this.searchQuery) {
-        list = list.filter(p => (p.name || '').toLowerCase().includes(this.searchQuery) || (p.brand || '').toLowerCase().includes(this.searchQuery) || (p.id || '').toLowerCase().includes(this.searchQuery));
+        if (typeof ShopScout !== 'undefined' && typeof ShopScout.fuzzySearch === 'function') {
+          list = ShopScout.fuzzySearch(list, this.searchQuery);
+        } else {
+          list = list.filter(p => (p.name || '').toLowerCase().includes(this.searchQuery) || (p.brand || '').toLowerCase().includes(this.searchQuery) || (p.id || '').toLowerCase().includes(this.searchQuery));
+        }
       }
       if (this.currentStore !== 'all') {
         list = list.filter(p => {
@@ -1275,7 +1471,7 @@ const AdminController = {
     // Handled in analytics page
   },
 
-  // Curated Knowledge Base for Client-Side Instant Zero-Fail Auto-Detection
+  // Fallback sample product map for offline / demo testing
   asinKnowledgeBase: {
     'B0CHX1W1XY': { title: 'Apple iPhone 15 (128 GB) - Black', brand: 'Apple', category: 'Mobiles', price: 54999, originalPrice: 69900, image: 'https://m.media-amazon.com/images/I/71657TiFeHL._SL1500_.jpg' },
     'B0CHWZCY4F': { title: 'Apple iPhone 15 Pro (128 GB) - Natural Titanium', brand: 'Apple', category: 'Mobiles', price: 109900, originalPrice: 134900, image: 'https://m.media-amazon.com/images/I/81+GIkwqLIL._SL1500_.jpg' },

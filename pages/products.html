@@ -8,19 +8,19 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛍️%3C/text%3E%3C/svg%3E">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/navbar.css">
-  <link rel="stylesheet" href="../css/product-card.css">
+  <link rel="stylesheet" href="../css/style.css?v=12.0">
+  <link rel="stylesheet" href="../css/components.css?v=12.0">
+  <link rel="stylesheet" href="../css/navbar.css?v=12.0">
+  <link rel="stylesheet" href="../css/product-card.css?v=12.0">
   <link rel="stylesheet" href="../css/cart.css">
   <link rel="stylesheet" href="../css/engagement.css">
-  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/responsive.css?v=12.0">
 
   <!-- Instant Anti-Flicker Theme Detection (Zero White/Black Flash) -->
   <script>
     (function() {
       try {
-        var theme = localStorage.getItem('shopscout_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var theme = localStorage.getItem('shopscout_theme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {}
     })();
@@ -125,8 +125,8 @@
       <!-- Mobile Filter Drawer Backdrop Overlay -->
       <div class="filter-drawer-backdrop" id="filter-drawer-backdrop" onclick="FilterController.closeDrawer()"></div>
 
-      <!-- Catalog Two-Column Layout -->
-      <div class="catalog-main-layout" style="display: grid; grid-template-columns: 260px 1fr; gap: 2rem; align-items: start;">
+      <!-- Catalog Main Layout (Full-Width Responsive Catalog) -->
+      <div class="catalog-main-layout">
         
         <!-- Filter Sidebar / Off-Canvas Drawer on Mobile -->
         <aside id="catalog-filter-sidebar" class="catalog-filter-sidebar card" style="position: sticky; top: calc(var(--header-height) + 20px);">
@@ -299,31 +299,62 @@
             </div>
           </div>
 
-          <!-- Active Filter Chips Bar (Shown when any filter/category is active) -->
-          <div class="active-filter-chips-bar" id="active-filter-chips-bar" style="display: none;">
-            <div class="active-chips-scroll" id="active-chips-list">
-              <!-- Rendered dynamically -->
+          <!-- Modern Top Filter Bar (Full-Width Refinement Suite) -->
+          <div class="catalog-top-filter-bar">
+            <!-- Left: Quick Dropdown Filters -->
+            <div class="top-filter-controls">
+              
+              <!-- Category Filter Pill -->
+              <div class="top-filter-item">
+                <i class="top-filter-icon fa-solid fa-shapes"></i>
+                <select id="top-cat-select" class="top-filter-select" onchange="FilterController.setCategory(this.value)" aria-label="Filter by Category">
+                  <option value="">All Categories</option>
+                </select>
+                <i class="fa-solid fa-chevron-down top-filter-chevron"></i>
+              </div>
+
+              <!-- Budget Range Filter Pill -->
+              <div class="top-filter-item">
+                <i class="top-filter-icon fa-solid fa-tags"></i>
+                <select id="top-budget-select" class="top-filter-select" onchange="FilterController.onTopBudgetChange(this.value)" aria-label="Filter by Budget">
+                  <option value="all">All Budgets</option>
+                  <option value="under-999">Under ₹999</option>
+                  <option value="under-5000">Under ₹5,000</option>
+                  <option value="5000-15000">₹5,000 – ₹15,000</option>
+                  <option value="15000-30000">₹15,000 – ₹30,000</option>
+                  <option value="30000-60000">₹30,000 – ₹60,000</option>
+                  <option value="60000-plus">Above ₹60,000</option>
+                </select>
+                <i class="fa-solid fa-chevron-down top-filter-chevron"></i>
+              </div>
+
+              <!-- Brand Filter Pill -->
+              <div class="top-filter-item" id="top-brand-filter-item">
+                <i class="top-filter-icon fa-solid fa-certificate"></i>
+                <select id="top-brand-select" class="top-filter-select" onchange="FilterController.setBrand(this.value)" aria-label="Filter by Brand">
+                  <option value="">All Brands</option>
+                </select>
+                <i class="fa-solid fa-chevron-down top-filter-chevron"></i>
+              </div>
+
+              <!-- Top Deals Only Toggle Pill -->
+              <button type="button" class="top-filter-pill-btn" id="top-deals-only-btn" onclick="FilterController.toggleDealsOnly()">
+                <i class="fa-solid fa-fire" style="color: var(--deal-orange);"></i>
+                <span>Top Deals Only</span>
+              </button>
+
+              <!-- All Filters Drawer Button -->
+              <button type="button" class="top-filter-pill-btn" onclick="FilterController.openDrawer()" title="Open advanced filter drawer">
+                <i class="fa-solid fa-sliders"></i>
+                <span>All Filters</span>
+                <span class="active-filter-badge" id="top-filter-count-badge" style="display: none;">0</span>
+              </button>
+
             </div>
-            <button type="button" class="btn-clear-all-chips" onclick="FilterController.resetFilters()">Clear All</button>
-          </div>
 
-          <!-- Quick Budget Filter Pills -->
-          <div class="catalog-price-pills-wrap">
-            <span class="catalog-price-pills-label"><i class="fa-solid fa-tags"></i> Quick Budget:</span>
-            <button class="price-pill-btn active" data-range="all" data-min="0" data-max="200000">All Prices</button>
-            <button class="price-pill-btn" data-range="under-15000" data-min="0" data-max="15000">Under ₹15,000</button>
-            <button class="price-pill-btn" data-range="15000-30000" data-min="15000" data-max="30000">₹15,000 – ₹30,000</button>
-            <button class="price-pill-btn" data-range="30000-60000" data-min="30000" data-max="60000">₹30,000 – ₹60,000</button>
-            <button class="price-pill-btn" data-range="60000-plus" data-min="60000" data-max="200000">₹60,000+</button>
-            <button class="price-pill-btn" data-range="under-2000" data-min="0" data-max="2000">Under ₹2,000</button>
-          </div>
-
-          <!-- Top Desktop Sort & Count Bar -->
-          <div class="catalog-desktop-sort-bar" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1.25rem;">
-            <div id="results-count" style="font-size: 0.875rem; font-weight: 600; color: var(--muted);">Loading products...</div>
-            
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span style="font-size: 0.85rem; font-weight: 600; color: var(--muted);">Sort By:</span>
+            <!-- Right: Results Count & Sort Dropdown -->
+            <div class="top-filter-right">
+              <div id="results-count" class="top-results-count">Loading products...</div>
               <div class="custom-sort-dropdown" id="desktop-sort-dropdown">
                 <button type="button" class="custom-sort-trigger" id="desktop-sort-trigger" onclick="FilterController.toggleSortDropdown(event, 'desktop-sort-dropdown')" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort products">
                   <i class="fa-solid fa-arrow-down-short-wide sort-icon-prefix"></i>
@@ -372,6 +403,14 @@
                 </select>
               </div>
             </div>
+          </div>
+
+          <!-- Active Filter Chips Bar (Shown when any filter/category is active) -->
+          <div class="active-filter-chips-bar" id="active-filter-chips-bar" style="display: none;">
+            <div class="active-chips-scroll" id="active-chips-list">
+              <!-- Rendered dynamically -->
+            </div>
+            <button type="button" class="btn-clear-all-chips" onclick="FilterController.resetFilters()">Clear All</button>
           </div>
 
           <!-- Product Grid -->

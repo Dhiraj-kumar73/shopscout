@@ -39,10 +39,10 @@ const SearchPageController = {
               <i class="fa-solid fa-magnifying-glass-arrow-right"></i>
             </div>
             <h3 style="font-weight: 800; font-size: 1.35rem; color: var(--text); margin-bottom: 0.6rem;">
-              "${safeQ}" ke liye koi product nahi mila
+              No products found for "${safeQ}"
             </h3>
             <p style="color: var(--muted); font-size: 0.92rem; max-width: 540px; margin: 0 auto 1.5rem; line-height: 1.6;">
-              Aapka search kiya gaya item catalog me uplabdh nahi hai. Kripya spelling check karein ya in popular categories me se chuney:
+              We couldn't find any items matching your search query. Please verify the spelling or browse top trending categories below:
             </p>
             <div style="display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.5rem;">
               <button type="button" class="btn btn-outline btn-sm search-chip-btn" data-query="Mobile" style="border-radius: var(--radius-full); font-weight: 600; padding: 0.4rem 0.9rem;">📱 Mobiles</button>

@@ -20,7 +20,6 @@ ShopScout is an affiliate-driven product discovery platform. It is **not** a tra
 shopscout/
 ├── index.html                           # Landing page with hero, categories, trending & deals
 ├── server.js                            # Express backend, mock APIs & live price sync scheduler
-├── amazon_tracker.py                    # Real-time Amazon price tracker (Python, BeautifulSoup & SQLite)
 ├── robots.txt                           # Search engine crawling rules & admin privacy
 ├── sitemap.xml                          # XML Sitemap for Google Search Console
 ├── manifest.json                        # Progressive Web App (PWA) mobile installation manifest

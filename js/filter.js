@@ -24,12 +24,17 @@ const FilterController = {
     priceMax: 200000,
     rating: 0,
     discount: 0,
+    dealsOnly: false,
     marketplace: ['Amazon']
   },
   currentSort: 'relevance',
   isCategoryDropdownOpen: false,
-  pageSize: 16,
-  displayedCount: 16,
+  pageSize: 24,
+  displayedCount: 24,
+
+  getInitialCount() {
+    return Math.max(24, Math.ceil((this.allProducts.length || 100) * 0.70));
+  },
 
   loadMore() {
     this.displayedCount += this.pageSize;
@@ -39,6 +44,7 @@ const FilterController = {
   init(products) {
     this.allProducts = [...products];
     this.filteredProducts = [...products];
+    this.displayedCount = this.getInitialCount();
 
     // Read URL params (e.g. ?category=Mobiles or ?q=phone or ?brand=Apple)
     const urlParams = new URLSearchParams(window.location.search);
@@ -297,6 +303,19 @@ const FilterController = {
     const selectedCat = isCategorySelected ? this.activeFilters.category[0] : null;
     const currentIcon = selectedCat ? this.getCategoryIcon(selectedCat) : 'fa-solid fa-shapes';
 
+    // Populate Top Filter Bar Category Select
+    const topCatSelect = document.getElementById('top-cat-select');
+    if (topCatSelect) {
+      topCatSelect.innerHTML = `
+        <option value="" ${!selectedCat ? 'selected' : ''}>All Categories</option>
+        ${this.categories.map(c => `
+          <option value="${c.name}" ${selectedCat && selectedCat.toLowerCase() === c.name.toLowerCase() ? 'selected' : ''}>
+            ${c.name}
+          </option>
+        `).join('')}
+      `;
+    }
+
     if (container) {
       container.innerHTML = `
         <div class="category-dropdown-container">
@@ -354,10 +373,15 @@ const FilterController = {
 
     const brandMap = {};
     relevantProducts.forEach(p => {
-      const b = (p.brand || '').trim();
-      if (b && b.toLowerCase() !== 'shopscout') {
-        brandMap[b] = (brandMap[b] || 0) + 1;
+      let b = (p.brand || '').trim();
+      const lower = b.toLowerCase();
+      // Exclude internal names, generic, unbranded, or empty
+      if (!b || lower === 'shopscout' || lower === 'generic' || lower === 'unbranded' || lower === 'unknown') {
+        return;
       }
+      // Standardize casing to Title Case
+      b = b.charAt(0).toUpperCase() + b.slice(1);
+      brandMap[b] = (brandMap[b] || 0) + 1;
     });
 
     const topBrands = Object.keys(brandMap)
@@ -375,6 +399,25 @@ const FilterController = {
       clearBtn.style.display = selectedBrand ? 'inline' : 'none';
     }
 
+    // Populate Top Filter Bar Brand Dropdown
+    const topBrandSelect = document.getElementById('top-brand-select');
+    const topBrandItem = document.getElementById('top-brand-filter-item');
+    if (topBrandSelect) {
+      if (topBrands.length === 0) {
+        if (topBrandItem) topBrandItem.style.display = 'none';
+      } else {
+        if (topBrandItem) topBrandItem.style.display = 'inline-flex';
+        topBrandSelect.innerHTML = `
+          <option value="">All Brands</option>
+          ${topBrands.map(b => `
+            <option value="${b}" ${selectedBrand && selectedBrand.toLowerCase() === b.toLowerCase() ? 'selected' : ''}>
+              ${b}
+            </option>
+          `).join('')}
+        `;
+      }
+    }
+
     container.innerHTML = topBrands.map(b => {
       const isAct = selectedBrand && selectedBrand.toLowerCase() === b.toLowerCase();
       return `
@@ -384,6 +427,29 @@ const FilterController = {
         </button>
       `;
     }).join('');
+  },
+
+  onTopBudgetChange(range) {
+    const ranges = {
+      'all': [0, 200000],
+      'under-999': [0, 999],
+      'under-5000': [0, 5000],
+      '5000-15000': [5000, 15000],
+      '15000-30000': [15000, 30000],
+      '30000-60000': [30000, 60000],
+      '60000-plus': [60000, 200000]
+    };
+    const [min, max] = ranges[range] || [0, 200000];
+    this.activeFilters.priceMin = min;
+    this.activeFilters.priceMax = max;
+    this.applyFilters();
+  },
+
+  toggleDealsOnly() {
+    this.activeFilters.dealsOnly = !this.activeFilters.dealsOnly;
+    const btn = document.getElementById('top-deals-only-btn');
+    if (btn) btn.classList.toggle('active', !!this.activeFilters.dealsOnly);
+    this.applyFilters();
   },
 
   setBrand(brandName) {
@@ -616,7 +682,7 @@ const FilterController = {
   },
 
   applyFilters() {
-    this.displayedCount = this.pageSize;
+    this.displayedCount = this.getInitialCount();
     this.filteredProducts = this.allProducts.filter(p => {
       // Category filter
       if (this.activeFilters.category.length > 0) {
@@ -655,6 +721,12 @@ const FilterController = {
       // Discount
       if (this.activeFilters.discount > 0 && (p.discount || 0) < this.activeFilters.discount) {
         return false;
+      }
+
+      // Deals Only
+      if (this.activeFilters.dealsOnly) {
+        const isDeal = p.isDeal || (p.discount && p.discount >= 20);
+        if (!isDeal) return false;
       }
 
       return true;
@@ -784,6 +856,18 @@ const FilterController = {
       `);
     }
 
+    // Deals Only Chip
+    if (this.activeFilters.dealsOnly) {
+      activeCount++;
+      chipsHtml.push(`
+        <span class="active-filter-chip">
+          <i class="fa-solid fa-fire" style="color: var(--deal-orange);"></i>
+          <span>Top Deals (&ge;20% Off)</span>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.toggleDealsOnly()" aria-label="Remove deals filter">&times;</button>
+        </span>
+      `);
+    }
+
     // Update Mobile Badge
     if (badge) {
       if (activeCount > 0) {
@@ -791,6 +875,17 @@ const FilterController = {
         badge.textContent = activeCount;
       } else {
         badge.style.display = 'none';
+      }
+    }
+
+    // Update Top Bar Filter Count Badge
+    const topBadge = document.getElementById('top-filter-count-badge');
+    if (topBadge) {
+      if (activeCount > 0) {
+        topBadge.style.display = 'inline-flex';
+        topBadge.textContent = activeCount;
+      } else {
+        topBadge.style.display = 'none';
       }
     }
 
@@ -809,6 +904,8 @@ const FilterController = {
   resetPrice() {
     this.activeFilters.priceMin = 0;
     this.activeFilters.priceMax = 200000;
+    const topBudgetSelect = document.getElementById('top-budget-select');
+    if (topBudgetSelect) topBudgetSelect.value = 'all';
     const priceSlider = document.getElementById('filter-price-slider');
     const priceLabel = document.getElementById('filter-price-label');
     if (priceSlider && priceLabel) {
@@ -868,11 +965,11 @@ const FilterController = {
               <i class="fa-solid fa-magnifying-glass-xmark"></i>
             </div>
             <h3 class="empty-state-title" style="font-weight: 800; font-size: 1.35rem; color: var(--text); margin-bottom: 0.5rem;">
-              ${q ? `"${safeQ}" ke liye koi product nahi mila` : 'No products match your filters'}
+              ${q ? `No products found for "${safeQ}"` : 'No products match your filters'}
             </h3>
             <p class="empty-state-desc" style="color: var(--muted); font-size: 0.92rem; max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.6;">
               ${q 
-                ? `Aapka search kiya gaya brand ya product filhal catalog me uplabdh nahi hai. Kripya in popular brands me se chuney ya filters reset karein:` 
+                ? `We couldn't find any items matching your query. Please explore popular brands below or reset your filters:` 
                 : 'Try clearing category or adjusting the price range to discover more items.'}
             </p>
             <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem;">
@@ -911,8 +1008,21 @@ const FilterController = {
       priceMax: 200000,
       rating: 0,
       discount: 0,
+      dealsOnly: false,
       marketplace: ['Amazon']
     };
+
+    const dealsBtn = document.getElementById('top-deals-only-btn');
+    if (dealsBtn) dealsBtn.classList.remove('active');
+
+    const topBudgetSelect = document.getElementById('top-budget-select');
+    if (topBudgetSelect) topBudgetSelect.value = 'all';
+
+    const topCatSelect = document.getElementById('top-cat-select');
+    if (topCatSelect) topCatSelect.value = '';
+
+    const topBrandSelect = document.getElementById('top-brand-select');
+    if (topBrandSelect) topBrandSelect.value = '';
 
     const sidebarSearch = document.getElementById('sidebar-search-input');
     const clearBtn = document.getElementById('sidebar-search-clear');

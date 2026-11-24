@@ -8,21 +8,21 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛍️%3C/text%3E%3C/svg%3E">
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/navbar.css">
-  <link rel="stylesheet" href="../css/product-card.css">
+  <link rel="stylesheet" href="../css/style.css?v=12.0">
+  <link rel="stylesheet" href="../css/components.css?v=12.0">
+  <link rel="stylesheet" href="../css/navbar.css?v=12.0">
+  <link rel="stylesheet" href="../css/product-card.css?v=12.0">
   <link rel="stylesheet" href="../css/product-details.css">
   <link rel="stylesheet" href="../css/cart.css">
   <link rel="stylesheet" href="../css/engagement.css">
-  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/responsive.css?v=12.0">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
   <!-- Instant Anti-Flicker Theme Detection (Zero White/Black Flash) -->
   <script>
     (function() {
       try {
-        var theme = localStorage.getItem('shopscout_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var theme = localStorage.getItem('shopscout_theme') || 'light';
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {}
     })();
@@ -223,7 +223,7 @@
             </div>
             <div>
               <h3 class="ph-title">Price History</h3>
-              <span class="ph-subtitle">Historical trend — kab sasta tha, kab mehnga</span>
+              <span class="ph-subtitle">Historical trend — Track verified price drops over time</span>
             </div>
           </div>
           <!-- Time Range Toggles -->
@@ -258,6 +258,25 @@
         <!-- Chart Canvas -->
         <div class="ph-chart-wrap">
           <canvas id="price-history-chart" aria-label="Price History Chart"></canvas>
+        </div>
+
+        <!-- Explanation Guide & Legend -->
+        <div class="ph-chart-guide">
+          <div class="ph-guide-items">
+            <span class="ph-guide-pill">
+              <span class="ph-guide-dot blue"></span> Daily Amazon Tracked Price
+            </span>
+            <span class="ph-guide-pill">
+              <span class="ph-guide-dot green"></span> All-Time Lowest Drops
+            </span>
+            <span class="ph-guide-pill">
+              <span class="ph-guide-dot current"></span> Today's Verified Rate
+            </span>
+          </div>
+          <div class="ph-guide-note">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Graph par mouse le jayein (hover / touch karein) — exact date, verified price aur sale discount dekhein.</span>
+          </div>
         </div>
 
       </section>
@@ -335,11 +354,14 @@
 
       <!-- Related Products -->
       <section class="section" style="border-top: 1px solid var(--border); padding-top: 3rem;">
-        <div class="section-header">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
           <div class="section-title-wrap">
-            <h2 class="section-title" style="font-size: 1.6rem;">You Might Also Like</h2>
-            <p class="section-subtitle">Similar products compared in this category.</p>
+            <h2 class="section-title" id="related-section-title" style="font-size: 1.6rem;">You Might Also Like</h2>
+            <p class="section-subtitle" id="related-section-subtitle">Similar products compared in this category.</p>
           </div>
+          <a href="products.html" class="btn btn-outline btn-sm" id="related-view-all-btn" style="border-radius: var(--radius-full); font-weight: 700;">
+            View All in Catalog &rarr;
+          </a>
         </div>
         <div class="product-grid" id="related-products-grid"></div>
       </section>
@@ -389,7 +411,7 @@
         </button>
       </div>
 
-      <!-- Main 2-Panel Content (Matching user's Screenshot 2) -->
+      <!-- Main 2-Panel Review Lightbox Content -->
       <div class="review-lightbox-body">
         
         <!-- Left Panel: Large Photo Viewport & Arrows -->
@@ -437,7 +459,7 @@
             Good phone,
           </p>
 
-          <!-- Thumbnails Row (Matching user's Screenshot 2) -->
+          <!-- Review Photo Thumbnails Row -->
           <div class="review-modal-thumbs-section">
             <span class="thumbs-label">Photos from this review:</span>
             <div class="review-modal-thumbs-row" id="modal-review-thumbs-row">

@@ -403,8 +403,8 @@ const ShopScout = {
     let finalUrl = targetUrl;
     const cleanSearchQuery = encodeURIComponent(decodedName.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
 
-    // Clean any accidental non-amazon URL
-    if (finalUrl && !finalUrl.includes('amazon') && !finalUrl.includes('amzn')) {
+    // Clean any accidental non-amazon URL or broken link.amazon placeholder
+    if (finalUrl && (finalUrl.includes('link.amazon') || (!finalUrl.includes('amazon') && !finalUrl.includes('amzn')))) {
       finalUrl = '';
     }
 
@@ -780,7 +780,15 @@ const ShopScout = {
     'redmi': 'xiaomi', 'mi': 'xiaomi',
     'iqo': 'iqoo', 'iqoo': 'iqoo',
     'opo': 'oppo', 'oppo': 'oppo',
-    'jbll': 'jbl', 'jb': 'jbl'
+    'jbll': 'jbl', 'jb': 'jbl',
+
+    // Footwear & Fashion (Hindi + English)
+    'chapal': 'slipper', 'chappal': 'slipper', 'chappals': 'slipper', 'chapals': 'slipper',
+    'slippers': 'slipper', 'slipers': 'slipper', 'sliper': 'slipper',
+    'slide': 'slipper', 'slides': 'slipper',
+    'flipflop': 'slipper', 'flipflops': 'slipper',
+    'sandal': 'sandal', 'sandals': 'sandal', 'sendal': 'sandal', 'sendals': 'sandal',
+    'juta': 'shoe', 'jute': 'shoe', 'joota': 'shoe', 'jootey': 'shoe', 'shoes': 'shoe', 'shoe': 'shoe'
   },
 
   // Damerau-Levenshtein Edit Distance (insertions, deletions, substitutions, adjacent transpositions)
@@ -836,6 +844,18 @@ const ShopScout = {
     // Direct mobile/phone ecosystem equivalence
     const phoneSyns = new Set(['phone', 'phones', 'mobile', 'mobiles', 'smartphone', 'smartphones']);
     if (phoneSyns.has(token) && phoneSyns.has(word)) {
+      return 95;
+    }
+
+    // Direct footwear ecosystem equivalence (Hindi & English: chapal, chappal, slipper, slippers, flip-flops, slides, sandals)
+    const footwearSyns = new Set([
+      'chapal', 'chapals', 'chappal', 'chappals', 'chappale', 'chappalo',
+      'slipper', 'slippers', 'slipers', 'sliper',
+      'slide', 'slides',
+      'flipflop', 'flipflops',
+      'sandal', 'sandals', 'sendal', 'sendals'
+    ]);
+    if (footwearSyns.has(token) && footwearSyns.has(word)) {
       return 95;
     }
 
@@ -1041,6 +1061,10 @@ const ShopScout = {
         localStorage.removeItem(this.KEYS.DELETED_PRODUCTS);
         localStorage.setItem('shopscout_v_clean', '2.2');
       }
+    } catch (e) {}
+
+    try {
+      sessionStorage.removeItem('shopscout_cached_catalog');
     } catch (e) {}
 
     this.initTheme();
