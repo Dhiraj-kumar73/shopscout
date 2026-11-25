@@ -64,7 +64,10 @@ const ASIN_KNOWLEDGE_BASE = {
   'B0HDJL4LSV': { title: "Men's Denim Shirt, Long Sleeve Button Down Casual Shirt with Chest Pocket", brand: 'Generic', category: 'Fashion', price: 599, originalPrice: 1299, image: 'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg' },
   'B0aD43Y3H': { title: "Men's Denim Shirt, Long Sleeve Button Down Casual Shirt with Chest Pocket", brand: 'Generic', category: 'Fashion', price: 599, originalPrice: 1299, image: 'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg' },
   'B09BFW41H4': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' },
-  'B0dCuF2BB': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' }
+  'B0dCuF2BB': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' },
+  'B082415P11': { title: 'VRITRAZ Unisex Adult Comfort Closed Toe Warm Fur Home Clogs Indoor Slipper for Women', brand: 'VRITRAZ', category: 'Gadgets', price: 699, originalPrice: 799, image: 'https://m.media-amazon.com/images/I/714l4xBwfnL._SL1500_.jpg' },
+  'B0BSLKMG4T': { title: 'Puma | Smashic Comfort Casual Sneakers', brand: 'Puma', category: 'Fashion', price: 1899, originalPrice: 3999, image: 'https://m.media-amazon.com/images/I/41396Lbx3lL._SL1500_.jpg' },
+  'B01LWYDEQ7': { title: 'Pigeon Polypropylene Mini Handy and Compact Chopper with 3 Blades', brand: 'Pigeon', category: 'Home & Kitchen', price: 199, originalPrice: 545, image: 'https://m.media-amazon.com/images/I/51pD-VwM0XL._SL1080_.jpg' }
 };
 
 function findInAsinKb(key = '') {

@@ -331,7 +331,9 @@ const ProductDetailsController = {
     if (primaryBuyBtn) {
       const activeTag = (ShopScout.getAffiliateConfig ? ShopScout.getAffiliateConfig().amazonTag : null) || 'dhirajkuma05e-21';
       let targetAmzUrl = '';
-      if (product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
+      if ((product.name || '').toLowerCase().includes('vritraz')) {
+        targetAmzUrl = `https://www.amazon.in/dp/B082415P11?tag=${activeTag}`;
+      } else if (product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
         targetAmzUrl = `https://www.amazon.in/dp/${product.asin.toUpperCase()}?tag=${activeTag}`;
       } else {
         targetAmzUrl = product.amazonUrl || (product.marketplace === 'Amazon' ? product.affiliateUrl : '');

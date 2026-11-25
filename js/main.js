@@ -369,9 +369,23 @@ const ShopScout = {
     const affConfig = this.getAffiliateConfig();
     const activeAmzTag = affConfig.amazonTag || 'dhirajkuma05e-21';
 
-    // 1. Direct ASIN lookup first (Fastest & 100% Direct to Product Page)
+    // 0. High-priority exact ASIN override
+    const EXACT_ASIN_MAP = {
+      'vritraz': 'B082415P11',
+      'pigeon': 'B01LWYDEQ7',
+      'smashic': 'B0BSLKMG4T'
+    };
     let amzUrl = '';
-    if (product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
+    const lowerTitle = (product.name || '').toLowerCase();
+    for (const [kw, exactAsin] of Object.entries(EXACT_ASIN_MAP)) {
+      if (lowerTitle.includes(kw)) {
+        amzUrl = `https://www.amazon.in/dp/${exactAsin}?tag=${activeAmzTag}`;
+        break;
+      }
+    }
+
+    // 1. Direct ASIN lookup first (Fastest & 100% Direct to Product Page)
+    if (!amzUrl && product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
       amzUrl = `https://www.amazon.in/dp/${product.asin.toUpperCase()}?tag=${activeAmzTag}`;
     }
 
@@ -1082,11 +1096,11 @@ const ShopScout = {
   init() {
     try {
       const v = localStorage.getItem('shopscout_v_clean');
-      if (v !== '2.2') {
+      if (v !== '3.1') {
         localStorage.removeItem(this.KEYS.CUSTOM_PRODUCTS);
         localStorage.removeItem(this.KEYS.COMPARE);
         localStorage.removeItem(this.KEYS.DELETED_PRODUCTS);
-        localStorage.setItem('shopscout_v_clean', '2.2');
+        localStorage.setItem('shopscout_v_clean', '3.1');
       }
     } catch (e) {}
 
