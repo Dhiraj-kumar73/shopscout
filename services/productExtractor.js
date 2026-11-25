@@ -1339,14 +1339,69 @@ async function extractProductDetails(rawUrl) {
 
 /**
  * Resolves a direct affiliate tracking URL for Amazon India
+ * Prioritizes direct product /dp/ASIN URLs with Buy Now buttons over multi-item search pages.
  */
 async function resolveDirectAmazonUrl(query = '', customTag = '') {
-  const tag = (customTag || process.env.AMAZON_AFFILIATE_TAG || 'shopscout-21').trim();
+  const tag = (customTag || process.env.AMAZON_AFFILIATE_TAG || 'dhirajkuma05e-21').trim();
   const trimmed = String(query).trim();
-  const asinMatch = trimmed.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/|^)([A-Z0-9]{10})(?:[/?&]|$)/i);
+  if (!trimmed) return `https://www.amazon.in/?tag=${encodeURIComponent(tag)}`;
+
+  // 1. Direct ASIN pattern check
+  const asinMatch = trimmed.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/|link\.amazon\/|^)([A-Z0-9]{10})(?:[/?&]|$)/i);
   if (asinMatch) {
     return `https://www.amazon.in/dp/${asinMatch[1].toUpperCase()}?tag=${encodeURIComponent(tag)}`;
   }
+
+  // 2. Search local database / knowledge base for known product
+  try {
+    const productsPath = path.join(__dirname, '..', 'data', 'products.json');
+    if (fs.existsSync(productsPath)) {
+      const prods = JSON.parse(fs.readFileSync(productsPath, 'utf8'));
+      const qLower = trimmed.toLowerCase();
+      const found = prods.find(p => {
+        if (p.asin && (p.name?.toLowerCase().includes(qLower) || qLower.includes(p.name?.toLowerCase().slice(0, 30)))) return true;
+        if (p.id && p.id === trimmed) return true;
+        return false;
+      });
+      if (found && found.asin && /^[A-Z0-9]{10}$/i.test(found.asin)) {
+        return `https://www.amazon.in/dp/${found.asin.toUpperCase()}?tag=${encodeURIComponent(tag)}`;
+      }
+    }
+  } catch (e) {}
+
+  // 3. Query Amazon Live Search to extract first item ASIN
+  try {
+    const cleanQ = trimmed.replace(/[^\w\s-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 55);
+    const searchUrl = `https://www.amazon.in/s?k=${encodeURIComponent(cleanQ)}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(searchUrl, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-IN,en;q=0.9'
+      }
+    });
+    clearTimeout(timeout);
+    if (res.ok) {
+      const html = await res.text();
+      if (!html.includes('Robot Check')) {
+        const $ = cheerio.load(html);
+        let liveAsin = null;
+        $('[data-component-type="s-search-result"]').each((_, el) => {
+          if (liveAsin) return;
+          const a = $(el).attr('data-asin');
+          if (a && /^[A-Z0-9]{10}$/i.test(a)) liveAsin = a;
+        });
+        if (liveAsin) {
+          return `https://www.amazon.in/dp/${liveAsin.toUpperCase()}?tag=${encodeURIComponent(tag)}`;
+        }
+      }
+    }
+  } catch (err) {}
+
+  // 4. Fallback: Search URL
   return `https://www.amazon.in/s?k=${encodeURIComponent(trimmed)}&tag=${encodeURIComponent(tag)}`;
 }
 

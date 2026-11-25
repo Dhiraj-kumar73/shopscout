@@ -366,17 +366,35 @@ const ShopScout = {
     const prodName = product.name || 'Product';
     const cleanEncodedName = encodeURIComponent(prodName.replace(/[()]/g, ' ').trim());
 
-    // Resolve Amazon URL
-    let amzUrl = product.amazonUrl || (product.marketplace === 'Amazon' ? product.affiliateUrl : '');
-    if (!amzUrl && Array.isArray(product.marketplacePrices)) {
-      const u = product.marketplacePrices.find(p => p.store?.toLowerCase().includes('amazon'))?.url || '';
-      if (u) amzUrl = u;
+    const affConfig = this.getAffiliateConfig();
+    const activeAmzTag = affConfig.amazonTag || 'dhirajkuma05e-21';
+
+    // 1. Direct ASIN lookup first (Fastest & 100% Direct to Product Page)
+    let amzUrl = '';
+    if (product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
+      amzUrl = `https://www.amazon.in/dp/${product.asin.toUpperCase()}?tag=${activeAmzTag}`;
     }
-    if (!amzUrl && Array.isArray(product.stores)) {
-      const u = product.stores.find(s => s.name?.toLowerCase().includes('amazon'))?.affiliateUrl || '';
-      if (u) amzUrl = u;
+
+    // 2. Direct DP URL in affiliateUrl, amazonUrl or stores
+    if (!amzUrl) {
+      const candidates = [
+        product.amazonUrl,
+        product.affiliateUrl,
+        ...(Array.isArray(product.marketplacePrices) ? product.marketplacePrices.map(m => m.url) : []),
+        ...(Array.isArray(product.stores) ? product.stores.map(s => s.affiliateUrl || s.url) : [])
+      ].filter(Boolean);
+
+      for (const u of candidates) {
+        const m = u.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/|link\.amazon\/)([A-Z0-9]{10})/i);
+        if (m) {
+          amzUrl = `https://www.amazon.in/dp/${m[1].toUpperCase()}?tag=${activeAmzTag}`;
+          break;
+        }
+      }
     }
-    if (!amzUrl || amzUrl === '#' || amzUrl.includes('/s?k=')) {
+
+    // 3. If still empty or search page, query backend direct-link resolver
+    if (!amzUrl || amzUrl.includes('/s?k=')) {
       try {
         const apiBase = this.getApiBase();
         const res = await fetch(`${apiBase}/api/products/direct-link?store=Amazon&query=${cleanEncodedName}`);
@@ -387,9 +405,11 @@ const ShopScout = {
           }
         }
       } catch (e) {}
-      if (!amzUrl || amzUrl === '#') {
-        amzUrl = `https://www.amazon.in/s?k=${cleanEncodedName}&tag=shopscout-21`;
-      }
+    }
+
+    // 4. Fallback search only if no direct link could be determined
+    if (!amzUrl) {
+      amzUrl = `https://www.amazon.in/s?k=${cleanEncodedName}&tag=${activeAmzTag}`;
     }
 
     // Direct One-Click Amazon Redirection
@@ -402,33 +422,40 @@ const ShopScout = {
     const store = 'Amazon';
     let finalUrl = targetUrl;
     const cleanSearchQuery = encodeURIComponent(decodedName.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim());
+    const affConfig = this.getAffiliateConfig();
+    const activeAmzTag = affConfig.amazonTag || 'dhirajkuma05e-21';
 
-    // Clean any accidental non-amazon URL or broken link.amazon placeholder
-    if (finalUrl && (finalUrl.includes('link.amazon') || (!finalUrl.includes('amazon') && !finalUrl.includes('amzn')))) {
+    // If targetUrl contains an ASIN anywhere, ensure it's a direct /dp/ product URL
+    if (finalUrl) {
+      const asinMatch = finalUrl.match(/(?:\/dp\/|\/gp\/product\/|\/ASIN\/|link\.amazon\/)([A-Z0-9]{10})/i);
+      if (asinMatch) {
+        finalUrl = `https://www.amazon.in/dp/${asinMatch[1].toUpperCase()}?tag=${activeAmzTag}`;
+      }
+    }
+
+    // Clean broken placeholders or non-amazon URLs
+    if (finalUrl && (!finalUrl.includes('amazon') && !finalUrl.includes('amzn'))) {
       finalUrl = '';
     }
 
-    // If target URL is a search page or empty, resolve the exact direct product buy page!
+    // If target URL is still a search page or empty, resolve the exact direct product buy page!
     if (!finalUrl || finalUrl === '#' || finalUrl.includes('/s?k=')) {
       try {
         const apiBase = this.getApiBase();
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 1800);
+        const timeout = setTimeout(() => controller.abort(), 2000);
         const res = await fetch(`${apiBase}/api/products/direct-link?store=Amazon&query=${cleanSearchQuery}`, {
           signal: controller.signal
         });
         clearTimeout(timeout);
         if (res.ok) {
           const data = await res.json();
-          if (data.success && data.directUrl) {
+          if (data.success && data.directUrl && !data.directUrl.includes('/s?k=')) {
             finalUrl = data.directUrl;
           }
         }
       } catch (e) {}
     }
-
-    const affConfig = this.getAffiliateConfig();
-    const activeAmzTag = affConfig.amazonTag || 'dhirajkuma05e-21';
 
     if (!finalUrl || finalUrl === '#' || finalUrl.includes('example.com') || finalUrl.includes('ref=cs_404_link')) {
       finalUrl = `https://www.amazon.in/s?k=${cleanSearchQuery}&tag=${activeAmzTag}`;

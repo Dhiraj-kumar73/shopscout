@@ -329,7 +329,13 @@ const ProductDetailsController = {
 
     // Primary External Buy Button (Direct to Amazon marketplace)
     if (primaryBuyBtn) {
-      let targetAmzUrl = product.amazonUrl || (product.marketplace === 'Amazon' ? product.affiliateUrl : '');
+      const activeTag = (ShopScout.getAffiliateConfig ? ShopScout.getAffiliateConfig().amazonTag : null) || 'dhirajkuma05e-21';
+      let targetAmzUrl = '';
+      if (product.asin && /^[A-Z0-9]{10}$/i.test(product.asin)) {
+        targetAmzUrl = `https://www.amazon.in/dp/${product.asin.toUpperCase()}?tag=${activeTag}`;
+      } else {
+        targetAmzUrl = product.amazonUrl || (product.marketplace === 'Amazon' ? product.affiliateUrl : '');
+      }
       primaryBuyBtn.onclick = () => {
         ShopScout.triggerAffiliateRedirect(product.name, 'Amazon', targetAmzUrl);
       };
