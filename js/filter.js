@@ -783,7 +783,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i>
           <span>"${this.activeFilters.query}"</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.clearQuery()" aria-label="Remove search filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.clearQuery()" aria-label="Remove search filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -797,7 +797,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="${icon}"></i>
           <span>${cat}</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.clearCategory()" aria-label="Remove category filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.clearCategory()" aria-label="Remove category filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -809,7 +809,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-certificate" style="color: var(--primary);"></i>
           <span>${this.activeFilters.brand}</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.clearBrand()" aria-label="Remove brand filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.clearBrand()" aria-label="Remove brand filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -827,7 +827,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-tag"></i>
           <span>${priceText}</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.resetPrice()" aria-label="Remove price filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.resetPrice()" aria-label="Remove price filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -839,7 +839,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-star" style="color: #FBBF24;"></i>
           <span>${this.activeFilters.rating}★ &amp; above</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.resetRating()" aria-label="Remove rating filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.resetRating()" aria-label="Remove rating filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -851,7 +851,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-percent" style="color: var(--deal-orange);"></i>
           <span>${this.activeFilters.discount}%+ Off</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.resetDiscount()" aria-label="Remove discount filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.resetDiscount()" aria-label="Remove discount filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }
@@ -863,7 +863,7 @@ const FilterController = {
         <span class="active-filter-chip">
           <i class="fa-solid fa-fire" style="color: var(--deal-orange);"></i>
           <span>Top Deals (&ge;20% Off)</span>
-          <button type="button" class="chip-remove-btn" onclick="FilterController.toggleDealsOnly()" aria-label="Remove deals filter">&times;</button>
+          <button type="button" class="chip-remove-btn" onclick="FilterController.toggleDealsOnly()" aria-label="Remove deals filter"><i class="fa-solid fa-xmark"></i></button>
         </span>
       `);
     }

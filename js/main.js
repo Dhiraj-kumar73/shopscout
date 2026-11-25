@@ -548,7 +548,7 @@ const ShopScout = {
           ${compareIds.map(id => `
             <div class="compare-slot">
               <span class="compare-slot-title">Item #${id}</span>
-              <span class="compare-slot-remove" onclick="ShopScout.toggleCompare('${id}')" title="Remove">&times;</span>
+              <button type="button" class="compare-slot-remove" onclick="ShopScout.toggleCompare('${id}')" title="Remove" aria-label="Remove"><i class="fa-solid fa-xmark"></i></button>
             </div>
           `).join('')}
         </div>
@@ -1183,7 +1183,7 @@ var DealsCommunityFAB = {
               <span class="live-pulse-dot"></span>
               <strong>Live Deals &amp; Price Drops</strong>
             </div>
-            <button class="popover-close-btn" id="community-popover-close" title="Close" aria-label="Close">&times;</button>
+            <button class="popover-close-btn" id="community-popover-close" title="Close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <p class="community-popover-desc">Verified Amazon India discounts updated in real-time:</p>
           <div class="community-popover-channels">

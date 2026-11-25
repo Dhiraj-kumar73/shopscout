@@ -68,7 +68,7 @@
         <span class="brand-icon-wrap" style="width:32px; height:32px; font-size:0.9rem;"><i class="fa-solid fa-bag-shopping"></i></span>
         <span>ShopScout</span>
       </a>
-      <button class="drawer-close-btn">&times;</button>
+      <button class="drawer-close-btn" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div style="padding: 1rem 1.25rem;">
       <div class="mega-search-bar" style="border-radius: var(--radius-sm);">
@@ -160,7 +160,7 @@
               <div class="category-select-box" style="position: relative;">
                 <i class="cat-select-icon fa-solid fa-magnifying-glass" style="font-size: 0.85rem;"></i>
                 <input type="text" id="sidebar-search-input" class="catalog-category-select" placeholder="Search phone, mobile, brand..." style="padding-left: 2.4rem; padding-right: 2rem;" oninput="FilterController.onSearchInput(this.value)">
-                <button type="button" id="sidebar-search-clear" onclick="FilterController.clearSearch()" style="position: absolute; right: 0.75rem; background: none; border: none; color: var(--muted); cursor: pointer; display: none; font-size: 0.9rem;" aria-label="Clear search">&times;</button>
+                <button type="button" id="sidebar-search-clear" onclick="FilterController.clearSearch()" style="position: absolute; right: 0.65rem; background: var(--surface-subtle); border: 1px solid var(--border); width: 22px; height: 22px; border-radius: 50%; color: var(--muted); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 0.7rem; padding: 0;" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
               </div>
             </div>
 

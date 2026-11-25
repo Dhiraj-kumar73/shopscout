@@ -1915,20 +1915,28 @@ ul, ol {
 }
 
 .active-filter-chip .chip-remove-btn {
-  background: none;
-  border: none;
+  background: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   color: var(--muted);
   cursor: pointer;
-  font-size: 1rem;
-  padding: 0 0.15rem;
+  font-size: 0.65rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  padding: 0;
   line-height: 1;
   display: inline-flex;
   align-items: center;
-  font-weight: 700;
+  justify-content: center;
+  margin-left: 0.35rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .active-filter-chip .chip-remove-btn:hover {
+  background: #fee2e2;
   color: #EF4444;
+  border-color: #fca5a5;
+  transform: scale(1.15);
 }
 
 .btn-clear-all-chips {
@@ -2236,19 +2244,27 @@ ul, ol {
 }
 
 .popover-close-btn {
-  background: transparent;
-  border: none;
-  font-size: 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
-  padding: 0.15rem 0.35rem;
-  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .popover-close-btn:hover {
   color: #EF4444;
-  background: rgba(239, 68, 68, 0.1);
+  background: #fee2e2;
+  border-color: #fca5a5;
+  transform: scale(1.1);
 }
 
 .community-popover-desc {

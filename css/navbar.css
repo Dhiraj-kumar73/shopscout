@@ -709,23 +709,27 @@
 }
 
 .drawer-close-btn {
-  font-size: 1.5rem;
+  font-size: 1rem;
   color: var(--muted);
-  background: none;
-  border: none;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   cursor: pointer;
   width: 36px;
   height: 36px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-sm);
-  transition: var(--transition);
+  border-radius: 50%;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+  line-height: 1;
 }
 
 .drawer-close-btn:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
+  transform: scale(1.08) rotate(90deg);
 }
 
 .drawer-nav-list {

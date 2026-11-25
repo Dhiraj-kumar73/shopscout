@@ -232,19 +232,29 @@
 }
 
 .ss-st-close {
-  background: none;
-  border: none;
-  font-size: 1rem;
+  background: var(--surface-subtle, rgba(0, 0, 0, 0.05));
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+  font-size: 0.72rem;
   color: var(--muted, #64748B);
   cursor: pointer;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   line-height: 1;
   flex-shrink: 0;
-  opacity: 0.6;
-  transition: opacity 0.2s;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ss-st-close:hover { opacity: 1; }
+.ss-st-close:hover {
+  background: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
+  transform: scale(1.1);
+}
 
 /* Viewers badge */
 .ss-viewers-badge {

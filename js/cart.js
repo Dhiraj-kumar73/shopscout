@@ -239,7 +239,9 @@ const CartService = {
     const modalHtml = `
       <div class="added-modal-backdrop" id="added-modal-backdrop" onclick="if(event.target===this) CartService.closeAddedModal()">
         <div class="added-modal-dialog">
-          <button class="added-modal-close" onclick="CartService.closeAddedModal()" title="Close">&times;</button>
+          <button type="button" class="added-modal-close" onclick="CartService.closeAddedModal()" title="Close dialog" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
           
           <!-- Top Hero Confirmation & Live Cart Subtotal -->
           <div class="added-modal-hero">

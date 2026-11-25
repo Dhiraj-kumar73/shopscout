@@ -122,7 +122,7 @@ const ShopScoutEngagement = {
     thtml += '<div class="ss-st-name" id="ss-st-name">Rahul from Delhi</div>';
     thtml += '<div class="ss-st-action" id="ss-st-action">just bought this product</div>';
     thtml += '</div>';
-    thtml += '<button class="ss-st-close" id="ss-toast-close-btn">x</button>';
+    thtml += '<button class="ss-st-close" id="ss-toast-close-btn" aria-label="Close notification"><i class="fa-solid fa-xmark"></i></button>';
     toastEl.innerHTML = thtml;
     document.body.appendChild(toastEl);
     document.getElementById('ss-toast-close-btn').addEventListener('click', function() {

@@ -61,7 +61,9 @@ const CompareController = {
               ${comparedProducts.map(p => `
                 <th style="text-align: center; min-width: 200px;">
                   <div style="position: relative; display: inline-block;">
-                    <button onclick="ShopScout.toggleCompare('${p.id}')" style="position: absolute; top: -6px; right: -6px; background: var(--surface-subtle); border: 1px solid var(--border); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--muted);" title="Remove">&times;</button>
+                    <button type="button" class="compare-remove-badge-btn" onclick="ShopScout.toggleCompare('${p.id}')" title="Remove from comparison" aria-label="Remove">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
                     <img src="${p.image}" alt="${p.name}" style="width: 100px; height: 100px; object-fit: contain; margin: 0 auto 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
                   </div>
                   <div style="font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.3;">
