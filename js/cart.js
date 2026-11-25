@@ -239,9 +239,16 @@ const CartService = {
     const modalHtml = `
       <div class="added-modal-backdrop" id="added-modal-backdrop" onclick="if(event.target===this) CartService.closeAddedModal()">
         <div class="added-modal-dialog">
-          <button type="button" class="added-modal-close" onclick="CartService.closeAddedModal()" title="Close dialog" aria-label="Close">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+          
+          <!-- Top Header Strip: Dedicated bar so the close button never overlaps product or subtotal cards -->
+          <div class="added-modal-header-bar">
+            <div class="added-modal-header-pill">
+              <i class="fa-brands fa-amazon" style="color: #FF9900;"></i> <span>Amazon Instant Cart Overview</span>
+            </div>
+            <button type="button" class="added-modal-close" onclick="CartService.closeAddedModal()" title="Close dialog" aria-label="Close dialog">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
           
           <!-- Top Hero Confirmation & Live Cart Subtotal -->
           <div class="added-modal-hero">

@@ -1199,34 +1199,59 @@
   transform: scale(1) translateY(0);
 }
 
+/* ─── Added Modal Top Header Bar ─── */
+.added-modal-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.added-modal-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full, 9999px);
+  padding: 0.35rem 0.85rem;
+}
+
 .added-modal-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 36px;
-  height: 36px;
+  position: static;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 10;
   padding: 0;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .added-modal-close:hover {
   background: #fee2e2;
   color: #EF4444;
   border-color: #fca5a5;
-  transform: scale(1.1) rotate(90deg);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+  transform: scale(1.12) rotate(90deg);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+}
+
+.added-modal-close:active {
+  transform: scale(0.95);
 }
 
 /* Hero Section */
@@ -2056,6 +2081,10 @@
   }
   .added-modal-actions {
     grid-template-columns: 1fr;
+  }
+  .added-modal-header-pill {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.65rem;
   }
   .added-rec-card {
     flex: 0 0 160px;
