@@ -2754,6 +2754,38 @@ ul, ol {
   margin-right: auto;
 }
 
+/* Amazon Associates Official Legal Compliance Card */
+.amazon-associates-compliance {
+  background: rgba(255, 153, 0, 0.06);
+  border: 1px dashed rgba(255, 153, 0, 0.35);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.25rem;
+  max-width: 900px;
+  margin: 0 auto 1.15rem;
+  text-align: center;
+}
+
+[data-theme="dark"] .amazon-associates-compliance {
+  background: rgba(255, 153, 0, 0.08);
+  border-color: rgba(255, 153, 0, 0.28);
+}
+
+.amazon-associates-disclaimer {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--text-muted, #64748B);
+  margin: 0;
+}
+
+[data-theme="dark"] .amazon-associates-disclaimer {
+  color: #94A3B8;
+}
+
+.amazon-associates-disclaimer strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
 .footer-credits-row {
   margin-top: 0.75rem;
   display: flex;
@@ -2774,6 +2806,12 @@ ul, ol {
 /* ==========================================================================
    CATALOG LUXURY HERO BANNER & BRAND FILTER SYSTEM
    ========================================================================== */
+
+/* Default state: hidden on desktop */
+.mobile-catalog-header-bar,
+.mobile-quick-filter-rail {
+  display: none;
+}
 
 /* Modern Hero Banner */
 .catalog-hero-banner {

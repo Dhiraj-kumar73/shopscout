@@ -1,24 +1,9 @@
-/**
- * SHOPSCOUT — GLOBAL UTILITIES & CORE STORE
- */
+// ShopScout Main JavaScript
+// Handles Cart, Wishlist, Compare, Theme, and App Utilities
 
-// Disable automatic browser scroll restoration so all pages consistently reload at the top
+// Enable natural browser scroll restoration so users return to their exact scroll position when pressing Back
 if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
-  history.scrollRestoration = 'manual';
-}
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeunload', () => {
-    if (!window.location.hash) {
-      window.scrollTo(0, 0);
-    }
-  });
-
-  window.addEventListener('pageshow', (e) => {
-    if (!window.location.hash) {
-      window.scrollTo(0, 0);
-    }
-  });
+  history.scrollRestoration = 'auto';
 }
 
 const ShopScout = {
@@ -38,10 +23,31 @@ const ShopScout = {
   init() {
     this.updateBadges();
     this.renderCompareDrawer();
+    this.initSecretAdminShortcut();
     window.addEventListener('storage', () => this.updateBadges());
     window.addEventListener('shopscout:cart_updated', () => this.updateBadges());
     window.addEventListener('shopscout:wishlist_updated', () => this.updateBadges());
     window.addEventListener('shopscout:compare_updated', () => this.updateBadges());
+  },
+
+  // Secret Admin Portal Shortcut (Ctrl + Shift + A / Cmd + Shift + A)
+  openAdminPortal() {
+    const isInsidePages = window.location.pathname.includes('/pages/');
+    const adminPath = isInsidePages ? '../admin/products.html' : 'admin/products.html';
+    window.location.href = adminPath;
+  },
+
+  initSecretAdminShortcut() {
+    window.addEventListener('keydown', (e) => {
+      // Check for Ctrl + Shift + A or Cmd + Shift + A
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        ShopScout.toast('Opening Admin Control Portal...', 'info');
+        setTimeout(() => {
+          ShopScout.openAdminPortal();
+        }, 300);
+      }
+    });
   },
 
   // State Getters
@@ -246,6 +252,19 @@ const ShopScout = {
     return '₹' + Number(num).toLocaleString('en-IN');
   },
 
+  // Responsive Amazon Image Optimizer
+  getOptimizedThumb(url, size = 480) {
+    if (!url || typeof url !== 'string') return url;
+    if (url.includes('media-amazon.com/images/I/') || url.includes('images-amazon.com/images/I/')) {
+      if (/\._[A-Za-z0-9_,.-]+_\.jpg$/i.test(url)) {
+        return url.replace(/\._[A-Za-z0-9_,.-]+_\.jpg$/i, `._AC_UL${size}_FMwebp_QL75_.jpg`);
+      } else if (/\.jpg$/i.test(url)) {
+        return url.replace(/\.jpg$/i, `._AC_UL${size}_FMwebp_QL75_.jpg`);
+      }
+    }
+    return url;
+  },
+
   // Toast System
   toast(message, type = 'info') {
     let container = document.getElementById('toast-container');
@@ -314,8 +333,7 @@ const ShopScout = {
     document.querySelectorAll('.cart-count-badge, .cart-badge-count').forEach(el => animateBadge(el, cartCount));
   },
 
-  // Outbound Affiliate Interstitial Flow
-  // Outbound Affiliate Direct Checkout Flow (Amazon India)
+  // Open Buy modal / redirect to Amazon
   async openBuyModal(productOrId) {
     let product = null;
 
@@ -430,7 +448,7 @@ const ShopScout = {
     this.triggerAffiliateRedirect(prodName, 'Amazon', amzUrl);
   },
 
-  // Outbound Affiliate Interstitial Flow (Amazon India Verified)
+  // Redirect to Amazon with affiliate tag
   async triggerAffiliateRedirect(productName, storeName, targetUrl) {
     const decodedName = decodeURIComponent(productName);
     const store = 'Amazon';
@@ -944,7 +962,7 @@ const ShopScout = {
 
     const cleanRaw = rawQuery.toLowerCase().trim();
 
-    // ── Pure Brand Query (e.g. user typed "Apple", "Samsung", "Nothing", "boAt", "Sony", "iQOO", "Redmi", "Xiaomi", "Realme") ──
+    // If search is just a brand name (like Apple, Samsung, Sony)
     if (isPureBrandQuery && matchedBrand) {
       const brandMatch = brand === matchedBrand || (brand.length >= 4 && (brand.includes(matchedBrand) || matchedBrand.includes(brand)));
       if (!brandMatch) {
@@ -963,7 +981,7 @@ const ShopScout = {
     let totalScore = 0;
     let matchedTokensCount = 0;
 
-    // ── Multi-word query with an explicit Brand (e.g. "Apple phone", "Samsung mobile", "Realme phone", "Sony phone") ──
+    // Search query with brand and keyword (e.g. Samsung phone)
     if (matchedBrand) {
       const isProductBrand = brand === matchedBrand || (brand.length >= 4 && (brand.includes(matchedBrand) || matchedBrand.includes(brand)));
       if (!isProductBrand) {
@@ -1122,21 +1140,11 @@ const ShopScout = {
       console.warn('Community FAB init error:', e);
     }
 
-    // Ensure page begins at the top on initial load & refreshes (unless a hash anchor is explicitly targeted)
-    if (typeof window !== 'undefined' && !window.location.hash) {
-      window.scrollTo(0, 0);
-      requestAnimationFrame(() => {
-        window.scrollTo(0, 0);
-      });
-    }
+    // Native browser handles scroll position naturally without forcing jumping
   }
 };
 
-/**
- * SMART COMMUNITY SPEED-DIAL FAB CONTROLLER
- * Consolidates WhatsApp & Telegram floating buttons into a single unobtrusive FAB
- * Features: auto-hide on scroll-down, smooth expand popover, minimize/dismiss option
- */
+// Floating WhatsApp & Deals button
 var DealsCommunityFAB = {
   container: null,
   wrapper: null,

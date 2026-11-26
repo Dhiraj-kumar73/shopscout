@@ -67,6 +67,10 @@ const ASIN_KNOWLEDGE_BASE = {
   'B0dCuF2BB': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' },
   'B082415P11': { title: 'VRITRAZ Unisex Adult Comfort Closed Toe Warm Fur Home Clogs Indoor Slipper for Women', brand: 'VRITRAZ', category: 'Gadgets', price: 699, originalPrice: 799, image: 'https://m.media-amazon.com/images/I/714l4xBwfnL._SL1500_.jpg' },
   'B0BSLKMG4T': { title: 'Puma | Smashic Comfort Casual Sneakers', brand: 'Puma', category: 'Fashion', price: 1899, originalPrice: 3999, image: 'https://m.media-amazon.com/images/I/41396Lbx3lL._SL1500_.jpg' },
+  'B0CWR3J2DG': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+  'B0g8a2gzi': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+  'B05clH6l2': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+  'B05clH6I2': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
   'B01LWYDEQ7': { title: 'Pigeon Polypropylene Mini Handy and Compact Chopper with 3 Blades', brand: 'Pigeon', category: 'Home & Kitchen', price: 199, originalPrice: 545, image: 'https://m.media-amazon.com/images/I/51pD-VwM0XL._SL1080_.jpg' }
 };
 
@@ -217,6 +221,7 @@ function resolveAccurateModelPrice(title = '', category = 'Mobiles', brand = '')
   if (/colorfit|wave call|fire-boltt|gladiator|noise|boat smartwatch/i.test(t)) return { price: 1799, originalPrice: 5999 };
 
   // 6. Fashion
+  if (/sneaker|court shatter|smashic|puma.*shoe/i.test(t)) return { price: 2199, originalPrice: 4499 };
   if (/shirt|t-shirt|jeans|hoodie|jacket|dress|kurti|sneakers|shoes/i.test(t)) return { price: 799, originalPrice: 1999 };
 
   // 7. General defaults by category
@@ -299,7 +304,14 @@ function resolveModelImages(title = '', category = 'Mobiles', brand = '') {
       'https://m.media-amazon.com/images/I/61KNJav3S9L._SL1500_.jpg'
     ];
   }
-  // Fashion shirt
+  // Fashion & Sneakers
+  if (/puma|court shatter|sneaker|shoes/i.test(t)) {
+    return [
+      'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg',
+      'https://m.media-amazon.com/images/I/61FK4YDSFsL._SL1500_.jpg',
+      'https://m.media-amazon.com/images/I/611rBxar7rL._SL1500_.jpg'
+    ];
+  }
   if (category === 'Fashion' || /shirt/i.test(t)) {
     return [
       'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg',
@@ -358,7 +370,7 @@ function detectCategory(text = '') {
   if (/refrigerator|fridge|washing machine|microwave|air conditioner|ac|geyser|mixer|grinder|purifier|vacuum/i.test(lower)) {
     return 'Home & Kitchen';
   }
-  if (/shirt|t-shirt|shoes|sneakers|jeans|jacket|trousers|hoodie|clothing/i.test(lower)) {
+  if (/shirt|t-shirt|shoes?|sneakers?|footwear|slipper|clogs?|jeans|jacket|trousers|hoodie|clothing|dress|kurti/i.test(lower)) {
     return 'Fashion';
   }
   return 'Gadgets';
@@ -666,31 +678,51 @@ async function extractProductDetails(rawUrl) {
   cleanUrl = cleanUrl.replace(/^(https?:\/\/link\.amazon\/[A-Za-z0-9]{9})[a-zA-Z]+$/i, '$1');
   cleanUrl = cleanUrl.replace(/^(https?:\/\/amzlinks\.in\/[A-Za-z0-9]{9})[a-zA-Z]+$/i, '$1');
 
-  // ── Step 0: Lightning-Fast Shortlink & Redirect Expander ──
+  // Step 1: Expand short links and resolve redirects
   if (!cleanUrl.includes('/dp/') && !cleanUrl.includes('/gp/product/')) {
     try {
       const fastController = new AbortController();
-      const fastTimeout = setTimeout(() => fastController.abort(), 6000);
+      const fastTimeout = setTimeout(() => fastController.abort(), 7000);
       const resFast = await fetch(cleanUrl, {
         method: 'GET',
         redirect: 'follow',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36'
+        },
         signal: fastController.signal
       });
       clearTimeout(fastTimeout);
-      if (resFast.url && resFast.url !== cleanUrl) {
-        // If it redirected to a 404 page, check if shortlink has more than 9 chars and retry with 9
-        if (resFast.url.includes('404') || resFast.status === 404) {
-          const shortMatch = cleanUrl.match(/(https?:\/\/(?:link\.amazon|amzlinks\.in)\/)([A-Za-z0-9]{9})([A-Za-z0-9]+)/i);
-          if (shortMatch) {
-            const retryUrl = shortMatch[1] + shortMatch[2];
-            console.log('[Extractor] 404 detected on shortlink, retrying with exact 9-char code:', retryUrl);
-            const retryRes = await fetch(retryUrl, { method: 'GET', redirect: 'follow' });
-            if (retryRes.ok && retryRes.url && !retryRes.url.includes('404')) {
-              cleanUrl = retryRes.url;
-            }
+
+      if (resFast.url && resFast.url !== cleanUrl && !resFast.url.includes('404') && resFast.status !== 404) {
+        cleanUrl = resFast.url;
+      } else {
+        // If 404 or redirect did not reach /dp/, check for visual homoglyph typos (I vs l, 1 vs l) in shortlinks
+        const scMatch = cleanUrl.match(/(https?:\/\/(?:link\.amazon|amzlinks\.in)\/)([A-Za-z0-9]{8,12})/i);
+        if (scMatch) {
+          const originalCode = scMatch[2];
+          const candidates = new Set();
+          candidates.add(originalCode.replace(/I/g, 'l'));
+          candidates.add(originalCode.replace(/l/g, 'I'));
+          candidates.add(originalCode.replace(/1/g, 'l'));
+          candidates.add(originalCode.replace(/l/g, '1'));
+          candidates.add(originalCode.slice(0, 9)); // first 9 chars if extra suffix appended
+
+          for (const cand of candidates) {
+            if (cand === originalCode) continue;
+            try {
+              const testUrl = 'https://amzlinks.in/' + cand;
+              const retryRes = await fetch(testUrl, {
+                redirect: 'manual',
+                headers: { 'User-Agent': 'Mozilla/5.0' }
+              });
+              const loc = retryRes.headers.get('location');
+              if ((retryRes.status === 301 || retryRes.status === 302) && loc) {
+                console.log('[Extractor] Auto-corrected homoglyph shortcode:', cand, '->', loc);
+                cleanUrl = loc;
+                break;
+              }
+            } catch (e) {}
           }
-        } else {
-          cleanUrl = resFast.url;
         }
       }
     } catch (e) {
@@ -713,7 +745,7 @@ async function extractProductDetails(rawUrl) {
 
   let asin = isAmazon ? (extractAmazonAsin(cleanUrl) || extractAmazonAsin(rawUrl)) : null;
 
-  // ── Step 0.5: Check Catalog Knowledge Base for Instant 0ms Match ──
+  // Step 2: Check knowledge base or saved products for quick match
   const catalog = getCatalogIndex();
   let matchedProduct = null;
   if (catalog.byUrl[cleanUrl.toLowerCase()]) matchedProduct = catalog.byUrl[cleanUrl.toLowerCase()];
@@ -814,6 +846,7 @@ async function extractProductDetails(rawUrl) {
   let galleryImages = [];
   let description = '';
   let features = [];
+  let inStock = true;
 
   // ==========================================
   // 1. DIRECT FETCH WITH FULL BROWSER HEADERS
@@ -1120,6 +1153,12 @@ async function extractProductDetails(rawUrl) {
         $('div._1mXcCf').first().text().trim() ||
         $('meta[property="og:description"]').attr('content') || '';
     }
+
+    // Availability & Live Stock Status
+    const availText = ($('#availability').text() || '').toLowerCase();
+    if (availText.includes('currently unavailable') || availText.includes('out of stock')) {
+      inStock = false;
+    }
   }
 
   // ==========================================
@@ -1336,7 +1375,8 @@ async function extractProductDetails(rawUrl) {
     image: mainImage,
     gallery,
     description,
-    features
+    features,
+    inStock: inStock !== false
   };
 }
 

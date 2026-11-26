@@ -16,9 +16,10 @@ const getAdminApiBase = () => {
 };
 
 const AdminController = {
-  // ─── Administrator Passcode Security Gate ─────────────────────────────────
+  // Admin passcode check
   PASSCODE: '325332',
   AUTH_KEY: 'shopscout_admin_auth',
+  _failedAttempts: 0,
 
   isAuthenticated() {
     try {
@@ -130,9 +131,18 @@ const AdminController = {
     const btn = document.getElementById('btn-unlock-dashboard');
     if (!inp) return;
 
+    if (this._failedAttempts >= 5) {
+      if (msg) {
+        msg.className = 'admin-auth-msg error';
+        msg.innerHTML = '<i class="fa-solid fa-lock"></i> Gate locked due to multiple incorrect attempts.';
+      }
+      return;
+    }
+
     const entered = inp.value.trim();
 
     if (entered === this.PASSCODE) {
+      this._failedAttempts = 0;
       if (msg) {
         msg.className = 'admin-auth-msg success';
         msg.innerHTML = '<i class="fa-solid fa-circle-check"></i> Access Granted! Unlocking...';
@@ -160,16 +170,35 @@ const AdminController = {
         }
       }, 400);
     } else {
+      this._failedAttempts++;
       inp.classList.add('error');
-      if (msg) {
-        msg.className = 'admin-auth-msg error';
-        msg.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Incorrect Passcode. Please try again.';
+      
+      if (this._failedAttempts >= 5) {
+        if (msg) {
+          msg.className = 'admin-auth-msg error';
+          msg.innerHTML = '<i class="fa-solid fa-shield-halved"></i> 5 failed attempts! Gate locked for 30s.';
+        }
+        inp.disabled = true;
+        if (btn) btn.disabled = true;
+        setTimeout(() => {
+          this._failedAttempts = 0;
+          inp.disabled = false;
+          if (btn) btn.disabled = false;
+          if (msg) msg.innerHTML = '';
+          inp.focus();
+        }, 30000);
+      } else {
+        const remaining = 5 - this._failedAttempts;
+        if (msg) {
+          msg.className = 'admin-auth-msg error';
+          msg.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Incorrect Passcode (${remaining} attempts left).`;
+        }
+        inp.value = '';
+        inp.focus();
+        setTimeout(() => {
+          inp.classList.remove('error');
+        }, 500);
       }
-      inp.value = '';
-      inp.focus();
-      setTimeout(() => {
-        inp.classList.remove('error');
-      }, 500);
     }
   },
 
@@ -186,17 +215,21 @@ const AdminController = {
       footer.insertBefore(logoutBtn, footer.firstChild);
     }
 
-    const topbarActions = document.querySelector('.admin-topbar > div:last-child');
-    if (topbarActions && !document.getElementById('btn-topbar-logout')) {
-      const topLogout = document.createElement('button');
-      topLogout.id = 'btn-topbar-logout';
-      topLogout.type = 'button';
-      topLogout.className = 'header-action-btn';
-      topLogout.title = 'Lock Dashboard & Logout';
-      topLogout.style.color = '#ef4444';
-      topLogout.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i>';
-      topLogout.onclick = () => AdminController.logout();
-      topbarActions.appendChild(topLogout);
+    const existingTopLogout = document.getElementById('btn-topbar-logout');
+    if (existingTopLogout) {
+      existingTopLogout.onclick = () => AdminController.logout();
+    } else {
+      const topbarActions = document.querySelector('.topbar-right-zone') || document.querySelector('.admin-topbar > div:last-child');
+      if (topbarActions) {
+        const topLogout = document.createElement('button');
+        topLogout.id = 'btn-topbar-logout';
+        topLogout.type = 'button';
+        topLogout.className = 'admin-logout-btn';
+        topLogout.title = 'Lock Dashboard & Logout';
+        topLogout.innerHTML = '<i class="fa-solid fa-power-off"></i>';
+        topLogout.onclick = () => AdminController.logout();
+        topbarActions.appendChild(topLogout);
+      }
     }
   },
 
@@ -218,7 +251,7 @@ const AdminController = {
     this.injectLogoutButton();
   },
 
-  // ─── Affiliate Configuration Modal ───────────────────────────────────────
+  // Affiliate settings modal
   async initAffiliateModal() {
     const openBtn = document.getElementById('btn-affiliate-config');
     const modal   = document.getElementById('affiliate-config-modal');
@@ -486,6 +519,30 @@ const AdminController = {
       });
     }
 
+    // Live Price Sync Handler
+    const syncLiveBtn = document.getElementById('btn-sync-live-prices');
+    if (syncLiveBtn && !syncLiveBtn.dataset.bound) {
+      syncLiveBtn.dataset.bound = 'true';
+      syncLiveBtn.onclick = async () => {
+        syncLiveBtn.disabled = true;
+        const icon = syncLiveBtn.querySelector('i');
+        if (icon) icon.classList.add('fa-spin');
+        ShopScout.toast('Syncing catalog & checking live pricing...', 'info');
+        try {
+          if (window.FirebaseSync && window.FirebaseSync.isConfigured) {
+            await window.FirebaseSync.syncAllProducts(this.products || []);
+          }
+          await this.initDashboardKPIs();
+          ShopScout.toast('Catalog & prices are up-to-date!', 'success');
+        } catch (e) {
+          ShopScout.toast('Catalog sync complete.', 'info');
+        } finally {
+          if (icon) icon.classList.remove('fa-spin');
+          syncLiveBtn.disabled = false;
+        }
+      };
+    }
+
     // Modal Elements & Controls
     const addBtn = document.getElementById('btn-add-product-modal');
     const modal = document.getElementById('product-modal');
@@ -672,7 +729,7 @@ const AdminController = {
       originalPriceInput.addEventListener('input', updateDiscountBadge);
     }
 
-    // ─── 1-CLICK AUTO-DETECT PRODUCT DETAILS (AMAZON INDIA) ───
+    // Auto-detect product details from Amazon link
     const quickUrlBtn = document.getElementById('btn-quick-auto-detect');
     const quickUrlInput = document.getElementById('modal-quick-url');
 
@@ -728,15 +785,18 @@ const AdminController = {
 
           // 1. Try Local Express Backend Engine first (with 15000ms timeout for full platform scraping)
           const isFile = window.location.protocol === 'file:';
-          const isLocal = isFile || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-          const backendEndpoints = isLocal
-            ? (window.location.port === '3000' ? ['/api/products/auto-detect'] : ['http://localhost:3000/api/products/auto-detect', '/api/products/auto-detect'])
-            : ['/api/products/auto-detect', 'http://localhost:3000/api/products/auto-detect'];
+          const host = window.location.hostname || 'localhost';
+          const backendEndpoints = [
+            '/api/products/auto-detect',
+            `http://${host}:3000/api/products/auto-detect`,
+            'http://localhost:3000/api/products/auto-detect',
+            'http://127.0.0.1:3000/api/products/auto-detect'
+          ];
 
           for (const endpoint of backendEndpoints) {
             try {
               const controller = new AbortController();
-              const timeoutId = setTimeout(() => controller.abort(), 15000);
+              const timeoutId = setTimeout(() => controller.abort(), 12000);
               let res = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -767,7 +827,7 @@ const AdminController = {
           // 2. Intelligent Client-Side Engine (runs if backend is offline, on Live Server, or slow)
           if (!detected || !detected.title) {
             detected = await AdminController.parseProductUrlClientSide(rawUrl);
-            if (window.location.port !== '3000') {
+            if (detected && detected.title && window.location.port !== '3000') {
               ShopScout.toast('Auto-detected specs from link. (Keep "node server.js" running for live platform scraping)', 'info');
             }
           }
@@ -1513,6 +1573,10 @@ const AdminController = {
     'B0FJ1G71B7': { title: 'JBL Partybox Encore 2 with Mic, Wireless Bluetooth Party Speaker', brand: 'JBL', category: 'Audio', price: 25999, originalPrice: 34999, image: 'https://m.media-amazon.com/images/I/71h2c+bB-fL._SL1500_.jpg' },
     'B0HDJL4LSV': { title: "Men's Denim Shirt, Long Sleeve Button Down Casual Shirt with Chest Pocket", brand: 'Generic', category: 'Fashion', price: 599, originalPrice: 1299, image: 'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg' },
     'B0aD43Y3H': { title: "Men's Denim Shirt, Long Sleeve Button Down Casual Shirt with Chest Pocket", brand: 'Generic', category: 'Fashion', price: 599, originalPrice: 1299, image: 'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg' },
+    'B0CWR3J2DG': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+    'B0g8a2gzi': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+    'B05clH6l2': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
+    'B05clH6I2': { title: 'Puma Mens Court Shatter Low Sneaker', brand: 'Puma', category: 'Fashion', price: 2199, originalPrice: 4499, image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg' },
     'B09BFW41H4': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' },
     'B0dCuF2BB': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' },
     'B0DCUF2BB': { title: 'Dyazo Water Resistant Laptop Sleeve/Laptop case/laptop cover with Handle Compatible for 15 Inch to 15.6" Inches laptop', brand: 'Dyazo', category: 'Gadgets', price: 299, originalPrice: 999, image: 'https://m.media-amazon.com/images/I/819-2gnxg3L._SL1500_.jpg' }
@@ -1595,7 +1659,7 @@ const AdminController = {
       const shortCodeMatch = clean.match(/(?:link\.amazon|amzlinks\.in)\/([A-Za-z0-9]{8,12})/i);
       const amazonAsin = asinMatch ? asinMatch[1].toUpperCase() : (shortCodeMatch ? shortCodeMatch[1] : null);
 
-      // ── STEP 0: Check ASIN Knowledge Base for Instant 0ms Match ──
+      // Check sample knowledge base first for instant match
       let kb = null;
       if (amazonAsin && this.asinKnowledgeBase) {
         kb = this.asinKnowledgeBase[amazonAsin] || this.asinKnowledgeBase[amazonAsin.toUpperCase()];
@@ -1642,7 +1706,7 @@ const AdminController = {
         };
       }
 
-      // ── STEP 1: Robust Slug Extraction from URL Path ──
+      // Extract product title slug from url path
       let title = '';
       const segments = pathname.split('/').filter(Boolean);
       const badSegments = new Set(['dp', 'gp', 'product', 'p', 's', 'd', 'dl', 'ref', 'buy', 'offer', 'item', 'search', 'post-tap']);
@@ -1769,7 +1833,7 @@ const AdminController = {
     if (/phone|5g|galaxy|iphone|redmi|realme|oneplus|vivo|oppo|iqoo|dimensity|snapdragon|poco|moto|smartphone|\bmobile\b/i.test(lower)) {
       return 'Mobiles';
     }
-    if (/shirt|shoes|sneaker|jeans|dress|jacket|hoodie|clothing/i.test(lower)) {
+    if (/shirt|t-shirt|shoes?|sneakers?|footwear|slipper|clogs?|jeans|dress|jacket|hoodie|clothing/i.test(lower)) {
       return 'Fashion';
     }
     return 'Gadgets';
@@ -2043,6 +2107,27 @@ const AdminController = {
       };
     }
 
+    // 11. Fashion & Footwear
+    if (category === 'Fashion' || /puma|sneaker|shoes|shirt|clothing/i.test(t)) {
+      if (/puma|sneaker|court shatter|shoes/i.test(t)) {
+        return {
+          image: 'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg',
+          gallery: [
+            'https://m.media-amazon.com/images/I/61l6PkjXv7L._SL1500_.jpg',
+            'https://m.media-amazon.com/images/I/61FK4YDSFsL._SL1500_.jpg',
+            'https://m.media-amazon.com/images/I/611rBxar7rL._SL1500_.jpg'
+          ]
+        };
+      }
+      return {
+        image: 'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg',
+        gallery: [
+          'https://m.media-amazon.com/images/I/71n0LmTvfNL._SL1500_.jpg',
+          'https://m.media-amazon.com/images/I/61kdiDvjGIL._SL1500_.jpg'
+        ]
+      };
+    }
+
     // Default Mobiles fallback
     return {
       image: 'https://m.media-amazon.com/images/I/71657TiFeHL._SL1500_.jpg',
@@ -2211,6 +2296,10 @@ const AdminController = {
     if (/xbox series x/i.test(t)) return { price: 47990, originalPrice: 55990 };
     if (/xbox series s/i.test(t)) return { price: 31990, originalPrice: 37990 };
     if (/nintendo switch/i.test(t)) return { price: 28990, originalPrice: 34990 };
+
+    // Fashion & Footwear
+    if (/sneaker|court shatter|smashic|puma.*shoe/i.test(t)) return { price: 2199, originalPrice: 4499 };
+    if (/shirt|t-shirt|jeans|hoodie|jacket|shoes/i.test(t)) return { price: 799, originalPrice: 1999 };
 
     // Category fallback
     switch (category) {

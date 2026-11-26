@@ -61,25 +61,99 @@
   <!-- ==================== MOBILE SLIDE DRAWER ==================== -->
   <div class="mobile-nav-drawer" id="mobile-drawer">
     <div class="drawer-header">
-      <a href="../index.html" class="brand-logo" style="font-size: 1.2rem;">
-        <span class="brand-icon-wrap" style="width:32px; height:32px; font-size:0.9rem;"><i class="fa-solid fa-bag-shopping"></i></span>
+      <a href="../index.html" class="brand-logo" style="font-size: 1.25rem;">
+        <span class="brand-icon-wrap" style="width:32px; height:32px; font-size:1rem;"><i
+            class="fa-solid fa-bag-shopping"></i></span>
         <span>ShopScout</span>
       </a>
       <button class="drawer-close-btn" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div style="padding: 1rem 1.25rem;">
-      <div class="mega-search-bar" style="border-radius: var(--radius-sm);">
-        <input type="text" class="mega-search-input header-search-input" placeholder="Search products..." onkeydown="if(event.key==='Enter') window.location.href='search.html?q='+encodeURIComponent(this.value)">
+
+    <!-- Quick Search Bar inside Drawer -->
+    <div style="padding: 0.85rem 1.25rem 0.5rem;">
+      <div class="mega-search-bar">
+        <input type="text" class="mega-search-input header-search-input" placeholder="Search products, brands..."
+          onkeydown="if(event.key==='Enter') { var dVal = this.value.trim(); if(dVal) window.location.href='products.html?q='+encodeURIComponent(dVal); }">
+        <button type="button" class="mega-search-btn" aria-label="Search"
+          onclick="var dInp = this.parentElement.querySelector('input'); var bVal = dInp ? dInp.value.trim() : ''; if(bVal) window.location.href='products.html?q='+encodeURIComponent(bVal);">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
       </div>
     </div>
-    <nav class="drawer-nav-list">
-      <a href="../index.html" class="drawer-nav-link"><i class="fa-solid fa-house"></i> Home</a>
-      <a href="products.html" class="drawer-nav-link"><i class="fa-solid fa-layer-group"></i> All Products</a>
-      <a href="categories.html" class="drawer-nav-link"><i class="fa-solid fa-shapes"></i> Categories</a>
-      <a href="deals.html" class="drawer-nav-link" style="color:var(--deal-orange);font-weight:700;"><i class="fa-solid fa-fire"></i> Today's Deals</a>
-      <a href="compare.html" class="drawer-nav-link"><i class="fa-solid fa-scale-balanced"></i> Price Compare</a>
-      <a href="wishlist.html" class="drawer-nav-link"><i class="fa-regular fa-heart"></i> My Wishlist</a>
-    </nav>
+
+    <!-- Scrollable Nav Body -->
+    <div class="drawer-scroll-body">
+      <!-- Core Navigation Links -->
+      <nav class="drawer-nav-list">
+        <a href="../index.html" class="drawer-nav-link">
+          <i class="fa-solid fa-house"></i>
+          <span>Home</span>
+        </a>
+        <a href="deals.html" class="drawer-nav-link" style="color:var(--deal-orange); font-weight:700;">
+          <i class="fa-solid fa-fire"></i>
+          <span>Today's Deals</span>
+          <span class="drawer-badge-hot">HOT</span>
+        </a>
+        <a href="categories.html" class="drawer-nav-link">
+          <i class="fa-solid fa-shapes"></i>
+          <span>Shop by Category</span>
+        </a>
+        <a href="compare.html" class="drawer-nav-link">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Price Compare</span>
+        </a>
+        <a href="wishlist.html" class="drawer-nav-link active">
+          <i class="fa-regular fa-heart"></i>
+          <span>My Wishlist</span>
+          <span class="drawer-count-badge wishlist-badge-count" style="display:none;">0</span>
+        </a>
+        <a href="javascript:void(0)" onclick="CartService.openDrawer(); document.getElementById('mobile-drawer')?.classList.remove('active'); document.querySelector('.drawer-backdrop')?.classList.remove('active');" class="drawer-nav-link">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>My Cart</span>
+          <span class="drawer-count-badge cart-count-badge" style="display:none;">0</span>
+        </a>
+      </nav>
+
+      <!-- Quick Categories Section -->
+      <div class="drawer-section-divider"></div>
+      <div class="drawer-section-title">
+        <i class="fa-regular fa-lightbulb"></i> Quick Categories
+      </div>
+      <div class="drawer-quick-cats">
+        <a href="products.html?category=Mobiles" class="drawer-quick-cat-item">
+          <i class="fa-solid fa-mobile-screen-button"></i> 5G Mobiles
+        </a>
+        <a href="products.html?category=Electronics" class="drawer-quick-cat-item">
+          <i class="fa-solid fa-headphones"></i> Wireless Earbuds
+        </a>
+        <a href="products.html?category=Laptops" class="drawer-quick-cat-item">
+          <i class="fa-solid fa-laptop"></i> Laptops &amp; Tech
+        </a>
+        <a href="products.html?category=Fashion" class="drawer-quick-cat-item">
+          <i class="fa-solid fa-shirt"></i> Men &amp; Women Fashion
+        </a>
+      </div>
+
+      <!-- Theme Switcher Tile inside Drawer -->
+      <div class="drawer-section-divider"></div>
+      <div class="drawer-theme-tile">
+        <div class="drawer-theme-info">
+          <i class="fa-regular fa-moon moon-icon"></i>
+          <span>Dark Mode</span>
+        </div>
+        <button type="button" class="theme-toggle-btn drawer-theme-btn" aria-label="Toggle theme">
+          <i class="fa-regular fa-moon moon-icon"></i>
+          <i class="fa-solid fa-sun sun-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="drawer-footer">
+      <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem;">Transparent Price Comparison</div>
+      <a href="affiliate-disclosure.html"
+        style="font-size: 0.775rem; color: var(--primary); font-weight:700;">Affiliate Disclosure &rarr;</a>
+    </div>
   </div>
 
   <main class="main-content">
@@ -103,8 +177,13 @@
   </main>
 
   <!-- Footer -->
-  <footer style="background-color: var(--surface); border-top: 1px solid var(--border); padding: 2.5rem 0 1.5rem; text-align: center; font-size: 0.85rem; color: var(--muted);">
+  <footer style="background-color: var(--surface); border-top: 1px solid var(--border); padding: 2rem 1rem 1.5rem; text-align: center; font-size: 0.85rem; color: var(--muted);">
     <div class="container">
+      <div class="amazon-associates-compliance" style="max-width: 800px; margin: 0 auto 1.25rem;">
+        <p class="amazon-associates-disclaimer">
+          <i class="fa-brands fa-amazon" style="color: #FF9900;"></i> <strong>Amazon Associates Disclaimer:</strong> "As an Amazon Associate I earn from qualifying purchases." Product prices and availability are accurate as of the date/time indicated and are subject to change. Any price and availability information displayed on Amazon.in at the time of purchase will apply to the purchase of this product.
+        </p>
+      </div>
       <p>&copy; 2026 ShopScout. All rights reserved. <a href="affiliate-disclosure.html" style="color: var(--primary); text-decoration: underline;">Affiliate Disclosure</a></p>
     </div>
   </footer>

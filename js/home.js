@@ -1,8 +1,4 @@
-/**
- * SHOPSCOUT - HOME PAGE SCRIPT
- * Renders all product grids on the homepage
- */
-
+// Home page script - loads products and renders homepage sections
 document.addEventListener("DOMContentLoaded", async function() {
   var allProducts = [];
   try {
@@ -46,11 +42,7 @@ document.addEventListener("DOMContentLoaded", async function() {
 
   if (!Array.isArray(allProducts)) allProducts = [];
 
-  /**
-   * Smart Category Balancer & Fresh Arrivals Prioritizer
-   * Ensures homepage shows a rich, multi-category mix (Mobiles, Audio, Watches, Fashion, Gadgets, Home)
-   * while prioritizing newly added products at the very top!
-   */
+  // Helper to pick a good mix of products from different categories
   function getDiverseProducts(products, maxCount, opts) {
     if (!Array.isArray(products) || products.length === 0) return [];
     var count = maxCount || 8;
@@ -499,6 +491,16 @@ document.addEventListener("DOMContentLoaded", async function() {
       }, { passive: true });
     }
   }
+
+  // Live Cloud Database catalog update listener
+  window.addEventListener('shopscout:catalog-updated', function(e) {
+    if (e && e.detail && Array.isArray(e.detail.products) && e.detail.products.length > 0) {
+      allProducts = e.detail.products;
+      if (typeof renderTodayDeals === 'function') {
+        renderTodayDeals(currentDealsCat);
+      }
+    }
+  });
 });
 
 

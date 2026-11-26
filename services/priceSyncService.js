@@ -109,6 +109,9 @@ async function syncAllProductPrices(options = {}) {
             dealsFound++;
           }
 
+          if (liveData.inStock !== undefined) {
+            product.inStock = liveData.inStock;
+          }
           product.lastPriceSync = new Date().toISOString();
           updatedCount++;
 
@@ -127,6 +130,9 @@ async function syncAllProductPrices(options = {}) {
           });
         } else {
           // Price unchanged, record sync timestamp
+          if (liveData.inStock !== undefined) {
+            product.inStock = liveData.inStock;
+          }
           product.lastPriceSync = new Date().toISOString();
         }
       }

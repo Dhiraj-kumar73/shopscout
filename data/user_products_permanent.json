@@ -1,5 +1,193 @@
 [
   {
+    "id": "prod-1795699622484",
+    "name": "Puma | Smashic Comfort Casual Sneakers",
+    "brand": "PUMA",
+    "category": "Fashion",
+    "price": 1664,
+    "originalPrice": 4499,
+    "discount": 63,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B0dsFv1f5",
+    "amazonPrice": 1664,
+    "amazonUrl": "https://link.amazon/B0dsFv1f5",
+    "image": "https://m.media-amazon.com/images/I/41396Lbx3lL._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/41396Lbx3lL._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/41BihYyQ9-L._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/31kTi23A4KL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/51nQyC7RQvL._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/41NmurIpoVL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/617Va1mvNPL._SL1500_.jpg",
+        "angle": "Ports & Box",
+        "icon": "fa-plug"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 128,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "PRODUCT STORY : Step up your sneaker game with the Smashic Sneakers from PUMA. The PUMA formstrip adds a touch of style, while the Softfoam sockliner ensures maximum comfort. The rubber outsole provides superior traction, making these sneakers perfect for any occasion. FEATURES & BENEFITS : SoftFoam+: PUMA’s comfort sockliner for instant step-in and long-lasting comfort that provides soft cushioning every step of your day. Details : Synthetic upper, Rubber outsole, Heel type: Flat, Shoe width: Regular fit, Shoe pronation: Neutral, Heel-to-toe-drop: 0 mm, PUMA Cat logo on heel, PUMA Wordmark & Cat Logo on tongue.",
+    "features": [
+      "Next-Gen Fashion Engineering with Premium Build by PUMA",
+      "High-Efficiency Endurance Performance with Rapid Fast Charging",
+      "Full 1 Year Official PUMA Manufacturer Warranty Coverage",
+      "100% Genuine Certified Product with Rapid Express Delivery"
+    ],
+    "specifications": {
+      "Brand": "PUMA",
+      "Category": "Fashion"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 1664,
+        "originalPrice": 4499,
+        "url": "https://link.amazon/B0dsFv1f5",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 1664,
+        "originalPrice": 4499,
+        "url": "https://link.amazon/B0dsFv1f5",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 1664,
+        "affiliateUrl": "https://link.amazon/B0dsFv1f5",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-26T13:27:02.684Z"
+  },
+  {
+    "id": "prod-1795699578932",
+    "name": "Puma Unisex-Adult Caven 2.0 Res Sneaker",
+    "brand": "PUMA",
+    "category": "Fashion",
+    "price": 2310,
+    "originalPrice": 6999,
+    "discount": 67,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B08NcIRc2",
+    "amazonPrice": 2310,
+    "amazonUrl": "https://link.amazon/B08NcIRc2",
+    "image": "https://m.media-amazon.com/images/I/61dP7ehnM4L._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/61dP7ehnM4L._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/61aT40EXw6L._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/61LzyixNjsL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71hEb8tdw9L._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71T0n7sEzAL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/814ASnigsIL._SL1500_.jpg",
+        "angle": "Ports & Box",
+        "icon": "fa-plug"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 212,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "Product Story : Comfortable enough for all-day wear yet sporty enough for a kickabout in the park, the PUMA Caven 2.0 Res is your stylish everyday companion. With a perforated toe for breathability and lace fastening, this sleek low boot combines the best of fashion and function so you can go from work to weekend without missing a stylish step. Details : Low boot, Heel type: Flat, Shoe width: Regular fit, Shoe pronation: Neutral, Heel-to-toe-drop: 0.0 mm, Synthetic leather upper with soft leather eyestay and toe overlay, Rubber outsole, Stacked midsole design combined with heavy visible texture, Perforation on the toe, PUMA Cat logo branding, Lace fastening.",
+    "features": [
+      "Next-Gen Fashion Engineering with Premium Build by PUMA",
+      "High-Efficiency Endurance Performance with Rapid Fast Charging",
+      "Full 1 Year Official PUMA Manufacturer Warranty Coverage",
+      "100% Genuine Certified Product with Rapid Express Delivery"
+    ],
+    "specifications": {
+      "Brand": "PUMA",
+      "Category": "Fashion"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 2310,
+        "originalPrice": 6999,
+        "url": "https://link.amazon/B08NcIRc2",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 2310,
+        "originalPrice": 6999,
+        "url": "https://link.amazon/B08NcIRc2",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 2310,
+        "affiliateUrl": "https://link.amazon/B08NcIRc2",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-26T13:26:19.895Z"
+  },
+  {
     "id": "prod-1795553363066",
     "name": "VRITRAZ Unisex Adult Comfort Closed Toe Warm Fur Home Clogs Indoor Slipper for Women",
     "brand": "VRITRAZ",

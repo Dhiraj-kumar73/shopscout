@@ -42,6 +42,12 @@
   }
 }
 
+/* Tactile Mobile Touch Feedback (Clean, smooth, no jump) */
+.product-card:active {
+  transform: scale(0.985);
+  transition: transform 0.08s ease;
+}
+
 [data-theme="dark"] .product-card {
   background: #111726;
   border-color: rgba(255, 255, 255, 0.08);

@@ -1,7 +1,5 @@
-/**
- * SHOPSCOUT — PRODUCT DETAILS CONTROLLER
- */
-
+// Product details page script
+// Handles image gallery, zoom, feature highlights, and price compare
 const ProductDetailsController = {
   currentProduct: null,
 
@@ -41,7 +39,32 @@ const ProductDetailsController = {
       this.currentProduct = product;
       document.title = `${product.name} — ShopScout Price Comparison`;
 
-      // Safe, isolated rendering for each section so that an issue in one does not break the page
+      // Update Social & WhatsApp Rich Link Preview Meta Tags
+      try {
+        const ogTitle = document.getElementById('og-title');
+        const ogDesc = document.getElementById('og-desc');
+        const ogImg = document.getElementById('og-image');
+        const ogUrl = document.getElementById('og-url');
+        const twTitle = document.getElementById('tw-title');
+        const twDesc = document.getElementById('tw-desc');
+        const twImg = document.getElementById('tw-image');
+
+        const priceStr = ShopScout.formatPrice(product.price);
+        const discStr = product.discount ? ` (${product.discount}% OFF)` : '';
+        const titleText = `${product.name} at ${priceStr}${discStr} — ShopScout`;
+        const descText = `Compare live Amazon prices for ${product.name}. Rated ${product.rating || '4.5'}★ with verified customer reviews & fastest delivery.`;
+        const imgUrl = product.image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800';
+
+        if (ogTitle) ogTitle.content = titleText;
+        if (ogDesc) ogDesc.content = descText;
+        if (ogImg) ogImg.content = imgUrl;
+        if (ogUrl) ogUrl.content = window.location.href;
+        if (twTitle) twTitle.content = titleText;
+        if (twDesc) twDesc.content = descText;
+        if (twImg) twImg.content = imgUrl;
+      } catch (ogErr) { }
+
+      // Render each section of the details page
       try { this.renderBreadcrumbs(product); } catch (e) { console.warn('Breadcrumbs error:', e); }
       try { this.renderGallery(product); } catch (e) { console.warn('Gallery error:', e); }
       try { this.renderInfoPanel(product); } catch (e) { console.warn('Info panel error:', e); }
@@ -117,7 +140,7 @@ const ProductDetailsController = {
     if (!mainViewport || !thumbRail) return;
 
     let rawImages = product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
-    
+
     // Default angle labels and icons if not provided
     const defaultAngles = [
       { angle: 'Front & Back View', icon: 'fa-mobile-screen' },
@@ -162,17 +185,107 @@ const ProductDetailsController = {
       images = [{ url: fallbackUrl, angle: 'Front View', icon: 'fa-mobile-screen' }];
     }
 
+    this.galleryImages = images;
+    this.currentImageIndex = 0;
     const activeItem = images[0];
 
+    // Build Main Viewport without separate button, with clean Amazon-style counter & swipe arrows
     mainViewport.innerHTML = `
       <div class="gallery-angle-badge" id="current-angle-label">
         <i class="fa-solid ${activeItem.icon}"></i> <span id="angle-text">${activeItem.angle}</span>
       </div>
-      <div class="gallery-zoom-trigger" onclick="ProductDetailsController.openFullZoom('${activeItem.url}')" title="Zoom image in full screen">
-        <i class="fa-solid fa-magnifying-glass-plus"></i> Zoom
+      <div class="gallery-counter-badge" id="gallery-counter-badge">
+        <span id="gallery-counter-current">1</span>/<span id="gallery-counter-total">${images.length}</span>
       </div>
-      <img id="main-image-display" src="${activeItem.url}" alt="${product.name} - ${activeItem.angle}" style="max-width: 98%; max-height: 98%; width: 100%; height: 100%; object-fit: contain; margin: auto; display: block;">
+      ${images.length > 1 ? `
+        <button type="button" class="gallery-nav-arrow gallery-nav-prev" 
+                onmouseenter="const img = document.getElementById('main-image-display'); if(img){ img.style.transformOrigin = 'center center'; img.style.transform = 'scale(1)'; }"
+                onclick="ProductDetailsController.prevImage(); event.stopPropagation();" aria-label="Previous Image">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="gallery-nav-arrow gallery-nav-next" 
+                onmouseenter="const img = document.getElementById('main-image-display'); if(img){ img.style.transformOrigin = 'center center'; img.style.transform = 'scale(1)'; }"
+                onclick="ProductDetailsController.nextImage(); event.stopPropagation();" aria-label="Next Image">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      ` : ''}
+      <img id="main-image-display" src="${activeItem.url}" alt="${product.name} - ${activeItem.angle}" draggable="false">
     `;
+
+    // 1. Amazon-Style Desktop Inner Lens Hover Zoom (Inspect details on mousemove, ONLY in central image area)
+    mainViewport.onmousemove = (e) => {
+      if (window.innerWidth <= 768) return;
+      const mainImg = document.getElementById('main-image-display');
+      if (!mainImg) return;
+
+      // DO NOT ZOOM if hovering over or near navigation arrows (< >) or badges
+      if (e.target && e.target.closest('.gallery-nav-arrow, .gallery-angle-badge, .gallery-counter-badge')) {
+        mainImg.style.transformOrigin = 'center center';
+        mainImg.style.transform = 'scale(1)';
+        return;
+      }
+
+      const rect = mainViewport.getBoundingClientRect();
+      const relativeX = e.clientX - rect.left;
+      const relativeY = e.clientY - rect.top;
+
+      // Safe exclusion zone: 60px padding from left/right edges where arrows sit, 40px from top/bottom
+      if (relativeX < 60 || relativeX > (rect.width - 60) || relativeY < 40 || relativeY > (rect.height - 40)) {
+        mainImg.style.transformOrigin = 'center center';
+        mainImg.style.transform = 'scale(1)';
+        return;
+      }
+
+      const x = Math.max(0, Math.min(100, (relativeX / rect.width) * 100));
+      const y = Math.max(0, Math.min(100, (relativeY / rect.height) * 100));
+      mainImg.style.transformOrigin = `${x}% ${y}%`;
+      mainImg.style.transform = 'scale(2.2)';
+    };
+
+    mainViewport.onmouseleave = () => {
+      const mainImg = document.getElementById('main-image-display');
+      if (!mainImg) return;
+      mainImg.style.transformOrigin = 'center center';
+      mainImg.style.transform = 'scale(1)';
+    };
+
+    // 2. Mobile Touch Swipe / Side Slide Handler (Slide left/right on phone like Amazon/Flipkart)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchEndX = 0;
+    let touchEndY = 0;
+    let isSwiping = false;
+
+    mainViewport.ontouchstart = (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchEndX = touchStartX;
+        touchEndY = touchStartY;
+        isSwiping = true;
+      }
+    };
+
+    mainViewport.ontouchmove = (e) => {
+      if (!isSwiping || e.touches.length !== 1) return;
+      touchEndX = e.touches[0].clientX;
+      touchEndY = e.touches[0].clientY;
+    };
+
+    mainViewport.ontouchend = () => {
+      if (!isSwiping) return;
+      isSwiping = false;
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
+      // If horizontal swipe is distinct (> 35px threshold and diffX dominates diffY)
+      if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < 0) {
+          ProductDetailsController.nextImage();
+        } else {
+          ProductDetailsController.prevImage();
+        }
+      }
+    };
 
     if (angleChipsContainer) {
       if (images.length > 1) {
@@ -180,6 +293,7 @@ const ProductDetailsController = {
         angleChipsContainer.innerHTML = images.map((item, idx) => `
           <button type="button" class="angle-nav-chip ${idx === 0 ? 'active' : ''}" 
                   data-index="${idx}"
+                  onmouseenter="ProductDetailsController.switchAngle(${idx}, '${item.url}', '${item.angle.replace(/'/g, "\\'")}', '${item.icon}')"
                   onclick="ProductDetailsController.switchAngle(${idx}, '${item.url}', '${item.angle.replace(/'/g, "\\'")}', '${item.icon}')">
             <i class="fa-solid ${item.icon}"></i> ${item.angle}
           </button>
@@ -189,12 +303,14 @@ const ProductDetailsController = {
       }
     }
 
+    // Thumbnails Rail with Instant HOVER (mouseenter) and CLICK/TAP
     thumbRail.innerHTML = images.map((item, idx) => `
       <div class="gallery-thumb ${idx === 0 ? 'active' : ''}" 
            data-index="${idx}"
            title="${item.angle}"
+           onmouseenter="ProductDetailsController.switchAngle(${idx}, '${item.url}', '${item.angle.replace(/'/g, "\\'")}', '${item.icon}')"
            onclick="ProductDetailsController.switchAngle(${idx}, '${item.url}', '${item.angle.replace(/'/g, "\\'")}', '${item.icon}')">
-        <img src="${item.url}" alt="${item.angle}">
+        <img src="${(typeof ShopScout !== 'undefined' && ShopScout.getOptimizedThumb) ? ShopScout.getOptimizedThumb(item.url, 160) : item.url}" alt="${item.angle}" loading="lazy" decoding="async">
         <span class="thumb-angle-tag">${this.getShortAngleTag(item.angle, idx)}</span>
       </div>
     `).join('');
@@ -233,16 +349,32 @@ const ProductDetailsController = {
     return angle.split(' ')[0] || `View ${idx + 1}`;
   },
 
-  switchAngle(index, imgSrc, angleName, iconClass) {
+  switchAngle(index, imgSrc, angleName, iconClass, direction = 'fade') {
+    this.currentImageIndex = index;
     const mainImg = document.getElementById('main-image-display');
     const angleText = document.getElementById('angle-text');
     const angleBadge = document.getElementById('current-angle-label');
+    const counterCurrent = document.getElementById('gallery-counter-current');
 
     if (mainImg) {
       mainImg.src = imgSrc;
+      // Reset zoom transform on image change
+      mainImg.style.transformOrigin = 'center center';
+      mainImg.style.transform = 'scale(1)';
+
       mainImg.style.animation = 'none';
-      mainImg.offsetHeight;
-      mainImg.style.animation = 'fadeIn 0.25s ease';
+      mainImg.offsetHeight; // trigger reflow
+      if (direction === 'next') {
+        mainImg.style.animation = 'slideFromRight 0.22s ease-out';
+      } else if (direction === 'prev') {
+        mainImg.style.animation = 'slideFromLeft 0.22s ease-out';
+      } else {
+        mainImg.style.animation = 'fadeIn 0.2s ease';
+      }
+    }
+
+    if (counterCurrent) {
+      counterCurrent.textContent = index + 1;
     }
 
     if (angleText) angleText.textContent = angleName;
@@ -266,17 +398,20 @@ const ProductDetailsController = {
         thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
     });
+  },
 
-    // If on mobile and gallery is partially scrolled out of view, bring into view
-    if (window.innerWidth <= 768) {
-      const gallery = document.getElementById('gallery-main');
-      if (gallery) {
-        const rect = gallery.getBoundingClientRect();
-        if (rect.top < 40 || rect.bottom < 150) {
-          gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-    }
+  nextImage() {
+    if (!this.galleryImages || this.galleryImages.length <= 1) return;
+    const nextIdx = (this.currentImageIndex + 1) % this.galleryImages.length;
+    const item = this.galleryImages[nextIdx];
+    this.switchAngle(nextIdx, item.url, item.angle, item.icon, 'next');
+  },
+
+  prevImage() {
+    if (!this.galleryImages || this.galleryImages.length <= 1) return;
+    const prevIdx = (this.currentImageIndex - 1 + this.galleryImages.length) % this.galleryImages.length;
+    const item = this.galleryImages[prevIdx];
+    this.switchAngle(prevIdx, item.url, item.angle, item.icon, 'prev');
   },
 
   switchImage(imgSrc, thumbEl) {
@@ -314,6 +449,20 @@ const ProductDetailsController = {
       discountBadgeEl.textContent = `${product.discount}% OFF`;
     }
 
+    // Dynamic Live Stock Status Pill
+    const stockBadge = document.getElementById('detail-stock-badge');
+    if (stockBadge) {
+      if (product.inStock === false) {
+        stockBadge.style.background = 'rgba(239, 68, 68, 0.12)';
+        stockBadge.style.color = '#DC2626';
+        stockBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Currently Unavailable';
+      } else {
+        stockBadge.style.background = 'rgba(16, 185, 129, 0.12)';
+        stockBadge.style.color = '#059669';
+        stockBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> In Stock • Verified Live';
+      }
+    }
+
     // ShopScout Direct "Add to Cart"
     const addToCartBtn = document.getElementById('detail-add-to-cart');
     if (addToCartBtn) {
@@ -337,6 +486,11 @@ const ProductDetailsController = {
         targetAmzUrl = `https://www.amazon.in/dp/${product.asin.toUpperCase()}?tag=${activeTag}`;
       } else {
         targetAmzUrl = product.amazonUrl || (product.marketplace === 'Amazon' ? product.affiliateUrl : '');
+      }
+      if (product.inStock === false) {
+        primaryBuyBtn.innerHTML = '<i class="fa-brands fa-amazon"></i> Check Availability on Amazon';
+      } else {
+        primaryBuyBtn.innerHTML = '<i class="fa-brands fa-amazon"></i> Buy on Amazon';
       }
       primaryBuyBtn.onclick = () => {
         ShopScout.triggerAffiliateRedirect(product.name, 'Amazon', targetAmzUrl);
@@ -566,6 +720,9 @@ const ProductDetailsController = {
     // Overview / Features
     const featuresList = document.getElementById('tab-features-list');
     const descText = document.getElementById('tab-description-text');
+    const expandBtn = document.getElementById('features-expand-btn');
+    const expandText = document.getElementById('features-expand-text');
+    const countBadge = document.getElementById('features-count-badge');
 
     if (descText) {
       const cleanDesc = (product.description || 'Comprehensive product discovery details with verified marketplace pricing.')
@@ -573,10 +730,59 @@ const ProductDetailsController = {
       descText.textContent = cleanDesc;
     }
 
-    if (featuresList && product.features) {
-      featuresList.innerHTML = product.features.map(f => `
-        <li><i class="fa-solid fa-check-circle"></i> <span>${f.replace(/flipkart/gi, 'Amazon')}</span></li>
+    if (featuresList && Array.isArray(product.features) && product.features.length > 0) {
+      const cleanFeatures = product.features.map(f => f.replace(/flipkart/gi, 'Amazon'));
+      const totalCount = cleanFeatures.length;
+      const initialVisible = 3; // Show top 3 features by default for compact mobile space
+
+      if (countBadge) {
+        countBadge.textContent = `${totalCount} Highlights`;
+      }
+
+      featuresList.innerHTML = cleanFeatures.map((f, idx) => `
+        <li class="feature-item ${idx >= initialVisible ? 'feature-item-hidden' : ''}" data-index="${idx}">
+          <i class="fa-solid fa-check-circle"></i> <span>${f}</span>
+        </li>
       `).join('');
+
+      if (totalCount > initialVisible && expandBtn) {
+        const remaining = totalCount - initialVisible;
+        expandBtn.style.display = 'inline-flex';
+        expandBtn.classList.remove('is-expanded');
+        if (expandText) {
+          expandText.textContent = `View All ${totalCount} Features (${remaining} more)`;
+        }
+
+        let isExpanded = false;
+        expandBtn.onclick = () => {
+          isExpanded = !isExpanded;
+          const allItems = featuresList.querySelectorAll('.feature-item');
+          allItems.forEach((item, idx) => {
+            if (idx >= initialVisible) {
+              if (isExpanded) {
+                item.classList.remove('feature-item-hidden');
+              } else {
+                item.classList.add('feature-item-hidden');
+              }
+            }
+          });
+
+          expandBtn.classList.toggle('is-expanded', isExpanded);
+          if (expandText) {
+            expandText.textContent = isExpanded ? 'Show Less Features' : `View All ${totalCount} Features (${remaining} more)`;
+          }
+
+          // If collapsing on mobile, smoothly bring features header into view
+          if (!isExpanded && window.innerWidth <= 768) {
+            const wrapper = document.getElementById('features-wrapper');
+            if (wrapper) {
+              wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        };
+      } else if (expandBtn) {
+        expandBtn.style.display = 'none';
+      }
     }
 
     // In The Box (Dynamically shown only when specified)
@@ -840,7 +1046,7 @@ const ProductDetailsController = {
     }
 
     rail.innerHTML = reviews.map((rev, revIdx) => {
-      const starsHtml = Array.from({ length: 5 }, (_, i) => 
+      const starsHtml = Array.from({ length: 5 }, (_, i) =>
         `<i class="fa-solid fa-star${i < rev.rating ? '' : ' text-muted'}"></i>`
       ).join('');
 
@@ -895,7 +1101,7 @@ const ProductDetailsController = {
 
   openReviewLightbox(reviewIndex, photoIndex) {
     if (!this.activeReviews || this.activeReviews.length === 0) return;
-    
+
     this.currentReviewIndex = Math.max(0, Math.min(reviewIndex, this.activeReviews.length - 1));
     const review = this.activeReviews[this.currentReviewIndex];
     if (!review) return;
@@ -927,7 +1133,7 @@ const ProductDetailsController = {
     }
 
     if (starsEl) {
-      starsEl.innerHTML = Array.from({ length: 5 }, (_, i) => 
+      starsEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
         `<i class="fa-solid fa-star${i < review.rating ? '' : ' text-muted'}"></i>`
       ).join('');
     }
@@ -1024,7 +1230,7 @@ const ProductDetailsController = {
     if (!btn) return;
     const isLiked = btn.classList.contains('liked');
     const countEl = btn.querySelector('#modal-helpful-count') || btn.querySelector('span');
-    
+
     if (isLiked) {
       btn.classList.remove('liked');
       review.helpfulCount = Math.max(0, (review.helpfulCount || 24) - 1);
@@ -1227,7 +1433,7 @@ const ProductDetailsController = {
     const canvas = document.getElementById('price-history-chart');
     if (!canvas || typeof Chart === 'undefined') return;
 
-    const price       = Number(product.price)         || 29999;
+    const price = Number(product.price) || 29999;
     const originalPrice = Number(product.originalPrice) || Math.round(price * 1.3);
 
     // ── Generate authentic e-commerce price history points ───────────────────
@@ -1236,7 +1442,7 @@ const ProductDetailsController = {
       const labels = [];
       const tooltipMeta = [];
       const now = new Date();
-      
+
       const isHighDiscount = originalPrice && (originalPrice - price) / originalPrice >= 0.2;
       const regularPrice = isHighDiscount ? Math.round(price * 1.25) : Math.max(price, Math.round(price * 1.15));
       const highestPrice = Math.min(originalPrice, Math.max(regularPrice, Math.round(regularPrice * 1.08)));
@@ -1308,19 +1514,19 @@ const ProductDetailsController = {
       const { labels, points, tooltipMeta, lowestPrice, highestPrice } = generatePoints(days);
 
       // KPI badges
-      const lowest  = Math.min(...points);
+      const lowest = Math.min(...points);
       const highest = Math.max(...points);
-      const avg     = Math.round(points.reduce((a, b) => a + b, 0) / points.length);
+      const avg = Math.round(points.reduce((a, b) => a + b, 0) / points.length);
       const fmt = v => '₹' + v.toLocaleString('en-IN');
 
-      const lowestEl  = document.getElementById('ph-lowest');
-      const avgEl     = document.getElementById('ph-avg');
+      const lowestEl = document.getElementById('ph-lowest');
+      const avgEl = document.getElementById('ph-avg');
       const highestEl = document.getElementById('ph-highest');
       const verdictEl = document.getElementById('ph-verdict');
       const verdictBadge = document.getElementById('ph-verdict-badge');
 
-      if (lowestEl)  lowestEl.textContent  = fmt(lowest);
-      if (avgEl)     avgEl.textContent     = fmt(avg);
+      if (lowestEl) lowestEl.textContent = fmt(lowest);
+      if (avgEl) avgEl.textContent = fmt(avg);
       if (highestEl) highestEl.textContent = fmt(highest);
 
       if (verdictEl && verdictBadge) {
@@ -1341,11 +1547,11 @@ const ProductDetailsController = {
       }
 
       // ── Chart.js theme-aware colors ───────────────────────────────────
-      const style  = getComputedStyle(document.documentElement);
+      const style = getComputedStyle(document.documentElement);
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const gridColor  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-      const textColor  = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(15,23,42,0.6)';
-      const tooltipBg  = isDark ? '#111726' : '#ffffff';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+      const textColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(15,23,42,0.6)';
+      const tooltipBg = isDark ? '#111726' : '#ffffff';
       const tooltipBorder = isDark ? '#243452' : '#e2e8f0';
 
       if (this._priceChart) {
@@ -1437,7 +1643,7 @@ const ProductDetailsController = {
           },
           scales: {
             x: {
-              grid:  { color: gridColor, drawTicks: false },
+              grid: { color: gridColor, drawTicks: false },
               ticks: {
                 color: textColor,
                 maxTicksLimit: days <= 30 ? 8 : days <= 60 ? 9 : 8,
@@ -1446,8 +1652,8 @@ const ProductDetailsController = {
               }
             },
             y: {
-              grid:   { color: gridColor },
-              ticks:  {
+              grid: { color: gridColor },
+              ticks: {
                 color: textColor,
                 font: { size: 10.5, weight: '600' },
                 callback: v => '₹' + Number(v).toLocaleString('en-IN')

@@ -47,9 +47,38 @@
 
   <div class="admin-main">
     <header class="admin-topbar">
-      <div style="font-size: 1.15rem; font-weight: 700; color: var(--text);">Deals &amp; Price Drop Scheduler</div>
-      <div style="display: flex; align-items: center; gap: 1rem;">
-        <button class="header-action-btn theme-toggle-btn" title="Toggle Theme"><i class="fa-regular fa-moon moon-icon"></i><i class="fa-solid fa-sun sun-icon"></i></button>
+      <div class="topbar-left-zone">
+        <button type="button" class="btn-icon" id="admin-sidebar-toggle" onclick="document.getElementById('admin-sidebar').classList.toggle('active')" aria-label="Toggle menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title">Deals &amp; Promotions</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right-zone">
+        <div class="topbar-utilities-group">
+          <a href="../index.html" target="_blank" class="admin-top-icon-btn" title="View Live Store in New Tab">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+          <button type="button" class="admin-top-icon-btn theme-toggle-btn" title="Toggle Dark/Light Mode">
+            <i class="fa-regular fa-moon moon-icon"></i>
+            <i class="fa-solid fa-sun sun-icon"></i>
+          </button>
+        </div>
+
+        <div class="topbar-v-divider"></div>
+
+        <div class="admin-user-profile-card">
+          <div class="admin-user-avatar">DK</div>
+          <div class="admin-user-meta">
+            <span class="admin-user-name">Dhiraj Kumar</span>
+            <span class="admin-user-badge">Admin</span>
+          </div>
+          <button type="button" class="admin-logout-btn" id="btn-topbar-logout" onclick="AdminController.logout()" title="Lock Dashboard & Logout">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
       </div>
     </header>
 

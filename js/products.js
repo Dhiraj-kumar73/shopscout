@@ -1,7 +1,4 @@
-/**
- * SHOPSCOUT — PRODUCT SERVICE & UNIFIED CARD RENDERER
- */
-
+// Product data service - loads products and creates product cards
 const ProductService = {
   _cache: null,
 
@@ -167,6 +164,10 @@ const ProductService = {
               try {
                 sessionStorage.setItem('shopscout_cached_catalog', JSON.stringify(this._cache));
               } catch (e) {}
+              // Dispatch event to inform any active view to refresh seamlessly
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('shopscout:catalog-updated', { detail: { products: this._cache } }));
+              }
             }
           }
         } catch (err) {}
@@ -232,7 +233,17 @@ const ProductService = {
 
   async getProductById(id) {
     const products = await this.getAllProducts();
-    return this.findProductInList(products, id);
+    let found = this.findProductInList(products, id);
+    if (!found && typeof ShopScoutFirebase !== 'undefined' && ShopScoutFirebase.isReady()) {
+      try {
+        const cloudProd = await ShopScoutFirebase.getProductById(id);
+        if (cloudProd) {
+          found = this._sanitize(cloudProd);
+          if (this._cache) this._cache.unshift(found);
+        }
+      } catch (e) {}
+    }
+    return found;
   },
 
   async getTrendingProducts(limit = 8) {
@@ -251,6 +262,21 @@ const ProductService = {
     return products.filter(p => p.category && p.category.toLowerCase() === category.toLowerCase());
   }
 };
+
+/**
+ * Helper to convert Amazon high-res images to ultra-fast mobile thumbnails
+ */
+function getOptimizedThumbnail(url, size = 480) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.includes('media-amazon.com/images/I/') || url.includes('images-amazon.com/images/I/')) {
+    if (/\._[A-Za-z0-9_,.-]+_\.jpg$/i.test(url)) {
+      return url.replace(/\._[A-Za-z0-9_,.-]+_\.jpg$/i, `._AC_UL${size}_FMwebp_QL75_.jpg`);
+    } else if (/\.jpg$/i.test(url)) {
+      return url.replace(/\.jpg$/i, `._AC_UL${size}_FMwebp_QL75_.jpg`);
+    }
+  }
+  return url;
+}
 
 /**
  * REUSABLE PRODUCT CARD GENERATOR
@@ -315,15 +341,18 @@ function renderProductCard(product) {
     cardImg = (isPagesSubdir || isAdminSubdir) ? ('../' + cleanImg) : cleanImg;
   }
 
+  const cardImgRaw = cardImg;
+  const optimizedImg = getOptimizedThumbnail(cardImg, 480);
+
   return `
     <article class="product-card" data-id="${product.id}" data-affiliate-url="${product.affiliateUrl || ''}">
       
       <!-- LAYER 1: Compact Visual Image & Floating Badges -->
       <div class="product-card-img-wrap">
         <a href="${detailsUrl}">
-          <img src="${cardImg}" alt="${product.name}" class="product-card-img" loading="lazy" decoding="async"
+          <img src="${optimizedImg}" data-raw-src="${cardImgRaw}" alt="${product.name}" class="product-card-img" loading="lazy" decoding="async"
                onload="if(this.naturalWidth<=1){this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80';}"
-               onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80'">
+               onerror="if(this.dataset.fallbackApplied!=='1'){this.dataset.fallbackApplied='1';this.src='${cardImgRaw}';}else{this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80';}">
         </a>
         <div class="product-card-badges">
           ${discountBadge}

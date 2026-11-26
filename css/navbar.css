@@ -766,9 +766,135 @@
 
 .drawer-footer {
   margin-top: auto;
-  padding: 1.5rem;
+  padding: 1.25rem 1.5rem;
   border-top: 1px solid var(--border);
   background-color: var(--surface-subtle);
+}
+
+/* ─── ENHANCED MOBILE DRAWER COMPONENTS ──────────────────────────── */
+.drawer-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
+}
+
+.drawer-badge-hot {
+  margin-left: auto;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+}
+
+.drawer-count-badge {
+  margin-left: auto;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  min-width: 20px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.drawer-section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0.65rem 1.25rem;
+}
+
+.drawer-section-title {
+  padding: 0.35rem 1.5rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.drawer-quick-cats {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem;
+  gap: 0.15rem;
+}
+
+.drawer-quick-cat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.drawer-quick-cat-item i {
+  width: 18px;
+  text-align: center;
+  color: var(--primary);
+  font-size: 0.88rem;
+}
+
+.drawer-quick-cat-item:hover {
+  background: var(--surface-subtle);
+  color: var(--primary);
+  transform: translateX(3px);
+}
+
+.drawer-theme-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.5rem;
+}
+
+.drawer-theme-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.drawer-theme-info i {
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.drawer-theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.drawer-theme-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* ─── MOBILE BOTTOM BAR (DISABLED BY USER PREFERENCE) ─────────────────── */

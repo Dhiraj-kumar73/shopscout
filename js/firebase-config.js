@@ -69,6 +69,25 @@ const ShopScoutFirebase = {
   },
 
   /**
+   * Fetches a single product by ID directly from Cloud Firestore
+   */
+  async getProductById(productId) {
+    const database = this.db;
+    if (!database || !productId) return null;
+    try {
+      const docRef = database.collection('products').doc(String(productId));
+      const doc = await docRef.get();
+      if (doc.exists) {
+        return { id: doc.id, ...doc.data() };
+      }
+      return null;
+    } catch (err) {
+      console.warn(`[Firebase] Error fetching product ${productId}:`, err.message);
+      return null;
+    }
+  },
+
+  /**
    * Saves or updates a product in Cloud Firestore
    */
   async saveProduct(product) {

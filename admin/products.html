@@ -53,44 +53,68 @@
   </aside>
 
   <div class="admin-main">
+    <!-- Admin Topbar Header -->
     <header class="admin-topbar">
-      <div style="display:flex; align-items:center; gap:0.85rem;">
-        <button type="button" class="btn-icon" id="admin-sidebar-toggle" onclick="document.getElementById('admin-sidebar').classList.toggle('active')" style="display: none; width: 34px; height: 34px; color: var(--text); border: 1px solid var(--border); border-radius: 8px; align-items: center; justify-content: center;" aria-label="Toggle menu">
+      <!-- Left: Title & Live Catalog Status -->
+      <div class="topbar-left-zone">
+        <button type="button" class="btn-icon" id="admin-sidebar-toggle" onclick="document.getElementById('admin-sidebar').classList.toggle('active')" aria-label="Toggle menu">
           <i class="fa-solid fa-bars"></i>
         </button>
-        <div style="font-size: 1.15rem; font-weight: 800; color: var(--text); letter-spacing:-0.01em;">Product
-          Management</div>
-        <span class="badge-live-catalog" style="margin: 0; white-space: nowrap; flex-shrink: 0;">
-          <span class="pulse-dot"></span>
-          <span id="topbar-live-count">125 Active</span>
-        </span>
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title">Product Management</h1>
+          <span class="badge-live-catalog" title="Live active catalog items">
+            <span class="pulse-dot"></span>
+            <span id="topbar-live-count">135 Active</span>
+          </span>
+        </div>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <button type="button" class="btn btn-outline btn-sm" id="btn-sync-live-prices"
-          title="Trigger background price update"
-          style="font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-arrows-rotate"></i> Sync Prices
-        </button>
-        <button type="button" class="btn btn-outline btn-sm" id="btn-affiliate-config" title="Configure Affiliate IDs"
-          style="font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; border-color: #f59e0b; color: #f59e0b;">
-          <i class="fa-solid fa-link"></i> Affiliate Settings
-        </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-add-product-modal"
-          style="font-weight: 700; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-plus"></i> Add Product
-        </button>
-        <a href="../index.html" target="_blank" class="btn btn-outline btn-sm"
-          style="font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Site
-        </a>
-        <button class="header-action-btn theme-toggle-btn" title="Toggle Theme">
-          <i class="fa-regular fa-moon moon-icon"></i>
-          <i class="fa-solid fa-sun sun-icon"></i>
-        </button>
-        <div class="admin-user-pill">
+      <!-- Right: Action Suite, Utilities & Profile -->
+      <div class="topbar-right-zone">
+        <!-- Action Buttons Group -->
+        <div class="topbar-btn-group">
+          <button type="button" class="admin-top-btn admin-top-btn-secondary" id="btn-sync-live-prices" title="Trigger background price update across stores">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="top-btn-label">Sync Prices</span>
+          </button>
+
+          <button type="button" class="admin-top-btn admin-top-btn-amber" id="btn-affiliate-config" title="Configure Affiliate Tracking IDs (Amazon, Flipkart)">
+            <i class="fa-solid fa-link"></i>
+            <span class="top-btn-label">Affiliate Settings</span>
+          </button>
+
+          <button type="button" class="admin-top-btn admin-top-btn-primary" id="btn-add-product-modal" title="Add New Product to Catalog">
+            <i class="fa-solid fa-plus"></i>
+            <span class="top-btn-label">Add Product</span>
+          </button>
+        </div>
+
+        <div class="topbar-v-divider"></div>
+
+        <!-- Utilities Group -->
+        <div class="topbar-utilities-group">
+          <a href="../index.html" target="_blank" class="admin-top-icon-btn" title="View Live Store in New Tab">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
+
+          <button type="button" class="admin-top-icon-btn theme-toggle-btn" title="Toggle Dark/Light Mode">
+            <i class="fa-regular fa-moon moon-icon"></i>
+            <i class="fa-solid fa-sun sun-icon"></i>
+          </button>
+        </div>
+
+        <div class="topbar-v-divider"></div>
+
+        <!-- Integrated Executive Profile Pill -->
+        <div class="admin-user-profile-card">
           <div class="admin-user-avatar">DK</div>
-          <span>Dhiraj Kumar</span>
+          <div class="admin-user-meta">
+            <span class="admin-user-name">Dhiraj Kumar</span>
+            <span class="admin-user-badge">Admin</span>
+          </div>
+          <button type="button" class="admin-logout-btn" id="btn-topbar-logout" onclick="AdminController.logout()" title="Lock Dashboard & Logout">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
         </div>
       </div>
     </header>

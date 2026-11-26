@@ -449,6 +449,37 @@ const FilterController = {
     this.activeFilters.dealsOnly = !this.activeFilters.dealsOnly;
     const btn = document.getElementById('top-deals-only-btn');
     if (btn) btn.classList.toggle('active', !!this.activeFilters.dealsOnly);
+    const quickDealsBtn = document.getElementById('quick-pill-deals');
+    if (quickDealsBtn) quickDealsBtn.classList.toggle('active', !!this.activeFilters.dealsOnly);
+    this.applyFilters();
+  },
+
+  toggleQuickBudget(range, btnEl) {
+    const isCurrentlyActive = btnEl && btnEl.classList.contains('active');
+    document.querySelectorAll('.mobile-quick-pill[id^="quick-pill-u"]').forEach(b => b.classList.remove('active'));
+    if (isCurrentlyActive) {
+      this.onTopBudgetChange('all');
+    } else {
+      if (btnEl) btnEl.classList.add('active');
+      this.onTopBudgetChange(range);
+    }
+  },
+
+  toggleQuickRating(ratingVal, btnEl) {
+    if (this.activeFilters.rating === ratingVal) {
+      this.activeFilters.rating = 0;
+      if (btnEl) btnEl.classList.remove('active');
+    } else {
+      this.activeFilters.rating = ratingVal;
+      if (btnEl) btnEl.classList.add('active');
+    }
+    const rb = document.querySelector(`input[name="filter-rating"][value="${this.activeFilters.rating}"]`);
+    if (rb) rb.checked = true;
+    this.applyFilters();
+  },
+
+  toggleQuickFeature(feat, btnEl) {
+    if (btnEl) btnEl.classList.toggle('active');
     this.applyFilters();
   },
 
@@ -947,6 +978,15 @@ const FilterController = {
       } else {
         countEl.textContent = `Showing verified authentic products`;
       }
+    }
+
+    const mobileTitleEl = document.getElementById('mobile-products-title');
+    const mobileCountEl = document.getElementById('mobile-products-count');
+    if (mobileTitleEl) {
+      mobileTitleEl.textContent = isCategorySelected ? catName : (this.activeFilters.query ? `"${this.activeFilters.query}"` : 'All Products');
+    }
+    if (mobileCountEl) {
+      mobileCountEl.textContent = `(${visibleCount} Items)`;
     }
 
     if (drawerCountEl) {
