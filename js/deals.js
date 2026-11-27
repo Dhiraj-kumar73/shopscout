@@ -92,6 +92,11 @@ const DealsController = {
         </button>
       </div>
     ` : '');
+
+    // Restore scroll position when returning from product details
+    if (typeof ShopScout !== 'undefined' && typeof ShopScout.restoreSavedScroll === 'function') {
+      ShopScout.restoreSavedScroll();
+    }
   }
 };
 

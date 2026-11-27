@@ -1,5 +1,400 @@
 [
   {
+    "id": "prod-1795807293662",
+    "name": "Milton Appliances Go Electric Kettle 1.8 Litre I 3X Protection - Dry Boil, Auto Shut Off, Overheat I 1350 Watt I Super Fast Boiling I Stainless Steel I 360° Power Base I 1 Year Warranty",
+    "brand": "MILTON",
+    "category": "Audio",
+    "price": 799,
+    "originalPrice": 1599,
+    "discount": 50,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B09S774hc",
+    "amazonPrice": 799,
+    "amazonUrl": "https://link.amazon/B09S774hc",
+    "image": "https://m.media-amazon.com/images/I/71R8NU5Mu7L._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/71R8NU5Mu7L._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/61MlyaKp5SL._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71Pq6if2seL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71oE3KAkU+L._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81456wU1WQL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 514,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "MILTON Milton Appliances Go Electric Kettle 1.8 Litre I 3X Protection - Dry Boil, Auto Shut Off, Overheat I 1350 Watt I Super Fast Boiling I Stainless Steel I 360° Power Base I 1 Year Warranty. Official authentic product offering top-tier performance, sleek modern design, and 100% verified marketplace guarantee.",
+    "features": [
+      "100-CYCLE DRY TEST APPROVED – Boil dry protection with smart auto cut-off that activates when no water is detected",
+      "preventing damage and ensuring safe",
+      "reliable operation.",
+      "AUTO CUT-OFF – Built-in thermal control switches the kettle off automatically once water reaches boiling temperature",
+      "giving safe",
+      "hassle-free",
+      "and energy-efficient use.",
+      "100 HRS ENDURANCE TESTED – Rigorously tested for 100 hours to ensure long-lasting reliability",
+      "stable performance",
+      "and durability even with repeated daily use.",
+      "50% THICKER HEATING PLATE – Enhanced heating plate is 50% thicker to enable faster boiling",
+      "improved thermal efficiency",
+      "and consistent performance every time",
+      "20% EXTRA THICK BODY – Crafted with premium stainless steel and a body that’s 20% thicker for added durability",
+      "better heat retention",
+      "and long-lasting performance."
+    ],
+    "specifications": {
+      "Brand": "MILTON",
+      "Category": "Audio"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 799,
+        "originalPrice": 1599,
+        "url": "https://link.amazon/B09S774hc",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 799,
+        "originalPrice": 1599,
+        "url": "https://link.amazon/B09S774hc",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 799,
+        "affiliateUrl": "https://link.amazon/B09S774hc",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-27T19:21:34.188Z"
+  },
+  {
+    "id": "prod-1795807201678",
+    "name": "Pigeon Amaze Plus Electric Kettle 1.5 L, 1300 Watt, Stainless Steel Body with Auto Shut-off Feature Used for Boiling Water - (Silver)",
+    "brand": "Pigeon",
+    "category": "Gadgets",
+    "price": 489,
+    "originalPrice": 1245,
+    "discount": 61,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B00Dm3mig",
+    "amazonPrice": 489,
+    "amazonUrl": "https://link.amazon/B00Dm3mig",
+    "image": "https://m.media-amazon.com/images/I/51DGcy8eBCL._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/51DGcy8eBCL._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71QInloxcYL._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71mFUcw9-aL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71ZapjqP8oL._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/71YVYyT9JfL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 366,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "Pigeon Pigeon Amaze Plus Electric Kettle 1.5 L, 1300 Watt, Stainless Steel Body with Auto Shut-off Feature Used for Boiling Water - (Silver). Official authentic product offering top-tier performance, sleek modern design, and 100% verified marketplace guarantee.",
+    "features": [
+      "CLASSIC DESIGN: The classical mirror polish of the appearance makes your electric kettle unique and aesthetic",
+      "which can match any type of kitchen design and 360° swivel base is connected with standard power cord for safe usage and convenient storage",
+      "CORDLESS POURING: The electric kettle can be easily lifts from its swivel base for easy filling at the sink and graceful serving without the hassle of a power cord; it can also be returned to its power source from any direction",
+      "great for right and left-handed users.",
+      "CONVENIENT: The cordless & BPA-Free electric electric kettle makes a striking presence on any kitchen counter or buffet in preparing and serving and it is easy for storage",
+      "FAST BOIL: This 1500W electric kettle has concealed heating elements and can boil up to 1.5 litres of water in 5 to 7 minutes",
+      "quicker and safer. Start your day with a cup of instant lemon tea",
+      "green tea",
+      "hot water.",
+      "EASY CLEAN: Use white vinegar",
+      "baking soda",
+      "water",
+      "cleaning bottle brush and microfiber cloth to clean your electric kettle and keep it looking new."
+    ],
+    "specifications": {
+      "Brand": "Pigeon",
+      "Category": "Gadgets"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 489,
+        "originalPrice": 1245,
+        "url": "https://link.amazon/B00Dm3mig",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 489,
+        "originalPrice": 1245,
+        "url": "https://link.amazon/B00Dm3mig",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 489,
+        "affiliateUrl": "https://link.amazon/B00Dm3mig",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-27T19:20:02.211Z"
+  },
+  {
+    "id": "prod-1795805387484",
+    "name": "Framekaari Friends Customized Photo Frame | Personalized Birthday Gift",
+    "brand": "Custom",
+    "category": "Gadgets",
+    "price": 177,
+    "originalPrice": 899,
+    "discount": 80,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B0iGNWq7Q",
+    "amazonPrice": 177,
+    "amazonUrl": "https://link.amazon/B0iGNWq7Q",
+    "image": "https://m.media-amazon.com/images/I/91s4zjIukwL._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/91s4zjIukwL._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81DBu5hxKLL._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81KI+RMxiyL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81u9efX6CFL._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/91AVoXxJxvL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 333,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "Custom Framekaari Friends Customized Photo Frame | Personalized Birthday Gift. Official authentic product offering top-tier performance, sleek modern design, and 100% verified marketplace guarantee.",
+    "features": [
+      "Personalized Gift for Friends & Birthdays: Celebrate your friendship with the Friends customised photo frame — add multiple photos",
+      "your own text",
+      "and a heartfelt message to make it unique and emotional.",
+      "Dual Display Design – Table & Wall Mount: This customised photo frame comes with both a stand for table placement and hooks for wall mounting",
+      "perfect for bedrooms",
+      "offices",
+      "or living room décor.",
+      "Available in 3 Elegant Colors: Choose from Plain Black",
+      "Plain White",
+      "or Wood Brown — stylish finishes that blend seamlessly with any interior or gifting theme.",
+      "Two Ideal Sizes: Available in 5x7 inches (small) and 6x8 inches (medium) — perfect for gifting or displaying your memories without taking up too much space.",
+      "Premium Quality & Long-Lasting Print: Made with a synthetic wood frame and HD gloss print for clear",
+      "vibrant photos that stay beautiful for years."
+    ],
+    "specifications": {
+      "Brand": "Custom",
+      "Category": "Gadgets"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 177,
+        "originalPrice": 899,
+        "url": "https://link.amazon/B0iGNWq7Q",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 177,
+        "originalPrice": 899,
+        "url": "https://link.amazon/B0iGNWq7Q",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 177,
+        "affiliateUrl": "https://link.amazon/B0iGNWq7Q",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-27T18:49:47.954Z"
+  },
+  {
+    "id": "prod-1795805309043",
+    "name": "Framekaari Friends Customized Photo Frame | Personalized Birthday Gift",
+    "brand": "Custom",
+    "category": "Gadgets",
+    "price": 177,
+    "originalPrice": 899,
+    "discount": 80,
+    "marketplace": "Amazon",
+    "affiliateUrl": "https://link.amazon/B05LNuxJe",
+    "amazonPrice": 177,
+    "amazonUrl": "https://link.amazon/B05LNuxJe",
+    "image": "https://m.media-amazon.com/images/I/91MC1Zh3SlL._SL1500_.jpg",
+    "gallery": [
+      {
+        "url": "https://m.media-amazon.com/images/I/91MC1Zh3SlL._SL1500_.jpg",
+        "angle": "Front & Back View",
+        "icon": "fa-mobile-screen"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81jTNuQ23tL._SL1500_.jpg",
+        "angle": "Back 3D Finish",
+        "icon": "fa-rotate"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81jeDvx8ZwL._SL1500_.jpg",
+        "angle": "Side Profile",
+        "icon": "fa-arrows-left-right"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/81P52sod9mL._SL1500_.jpg",
+        "angle": "Display View",
+        "icon": "fa-sun"
+      },
+      {
+        "url": "https://m.media-amazon.com/images/I/910BAR1EhdL._SL1500_.jpg",
+        "angle": "In-Hand Lifestyle",
+        "icon": "fa-hand"
+      }
+    ],
+    "rating": 4.6,
+    "reviewsCount": 136,
+    "badge": "Hot Deal",
+    "isDeal": true,
+    "dealEndsInHours": 24,
+    "isTrending": true,
+    "status": "Active",
+    "description": "Custom Framekaari Friends Customized Photo Frame | Personalized Birthday Gift. Official authentic product offering top-tier performance, sleek modern design, and 100% verified marketplace guarantee.",
+    "features": [
+      "Personalized Gift for Friends & Birthdays: Celebrate your friendship with the Friends customised photo frame — add multiple photos",
+      "your own text",
+      "and a heartfelt message to make it unique and emotional.",
+      "Dual Display Design – Table & Wall Mount: This customised photo frame comes with both a stand for table placement and hooks for wall mounting",
+      "perfect for bedrooms",
+      "offices",
+      "or living room décor.",
+      "Available in 3 Elegant Colors: Choose from Plain Black",
+      "Plain White",
+      "or Wood Brown — stylish finishes that blend seamlessly with any interior or gifting theme.",
+      "Two Ideal Sizes: Available in 5x7 inches (small) and 6x8 inches (medium) — perfect for gifting or displaying your memories without taking up too much space.",
+      "Premium Quality & Long-Lasting Print: Made with a synthetic wood frame and HD gloss print for clear",
+      "vibrant photos that stay beautiful for years."
+    ],
+    "specifications": {
+      "Brand": "Custom",
+      "Category": "Gadgets"
+    },
+    "marketplacePrices": [
+      {
+        "store": "Amazon Prime",
+        "price": 177,
+        "originalPrice": 899,
+        "url": "https://link.amazon/B05LNuxJe",
+        "inStock": true,
+        "badge": "Best Deal"
+      },
+      {
+        "store": "Amazon Standard",
+        "price": 177,
+        "originalPrice": 899,
+        "url": "https://link.amazon/B05LNuxJe",
+        "inStock": true,
+        "badge": "Verified Seller"
+      }
+    ],
+    "stores": [
+      {
+        "name": "Amazon India",
+        "price": 177,
+        "affiliateUrl": "https://link.amazon/B05LNuxJe",
+        "inStock": true
+      }
+    ],
+    "isUserCreated": true,
+    "isPermanent": true,
+    "author": "Dhiraj Kumar (Founder)",
+    "savedAt": "2026-11-27T18:48:29.859Z"
+  },
+  {
     "id": "prod-1795699622484",
     "name": "Puma | Smashic Comfort Casual Sneakers",
     "brand": "PUMA",

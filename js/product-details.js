@@ -18,16 +18,18 @@ const ProductDetailsController = {
 
       let product = null;
       if (productId) {
-        product = ProductService.findProductInList(allProducts, productId);
+        // Fetch product directly by ID (checks cache, localStorage, data/products.json, and Cloud Firestore)
+        product = await ProductService.getProductById(productId);
       }
 
-      // If specific product ID was not provided or not found, gracefully load the first catalog item
+      // If still not found and NO specific productId was requested in URL, load first catalog product as fallback
       if (!product) {
-        console.warn(`[ShopScout] Product ID "${productId}" not found. Displaying primary catalog item.`);
-        product = allProducts[0];
-        if (history.replaceState && product && product.id) {
-          const newUrl = `${window.location.pathname}?id=${encodeURIComponent(product.id)}`;
-          history.replaceState({ id: product.id }, '', newUrl);
+        if (!productId) {
+          product = allProducts[0];
+          if (history.replaceState && product && product.id) {
+            const newUrl = `${window.location.pathname}?id=${encodeURIComponent(product.id)}`;
+            history.replaceState({ id: product.id }, '', newUrl);
+          }
         }
       }
 

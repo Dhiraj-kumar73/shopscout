@@ -25,7 +25,9 @@
               border-color 0.2s ease;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   height: 100%;
-  content-visibility: auto;
+  contain: layout style;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -177,7 +179,6 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
-  backdrop-filter: blur(4px);
 }
 
 [data-theme="dark"] .card-action-btn {

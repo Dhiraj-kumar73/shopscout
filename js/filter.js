@@ -46,6 +46,17 @@ const FilterController = {
     this.filteredProducts = [...products];
     this.displayedCount = this.getInitialCount();
 
+    // Ensure clicked product is in visible slice when returning via Back button
+    try {
+      const savedId = sessionStorage.getItem('shopscout_last_product_id');
+      if (savedId) {
+        const foundIdx = this.filteredProducts.findIndex(p => String(p.id) === String(savedId));
+        if (foundIdx >= 0 && foundIdx >= this.displayedCount) {
+          this.displayedCount = foundIdx + this.pageSize;
+        }
+      }
+    } catch (e) {}
+
     // Read URL params (e.g. ?category=Mobiles or ?q=phone or ?brand=Apple)
     const urlParams = new URLSearchParams(window.location.search);
 
@@ -1037,6 +1048,11 @@ const FilterController = {
         </button>
       </div>
     ` : '');
+
+    // Restore scroll position when returning from product details
+    if (typeof ShopScout !== 'undefined' && typeof ShopScout.restoreSavedScroll === 'function') {
+      ShopScout.restoreSavedScroll();
+    }
   },
 
   resetFilters() {

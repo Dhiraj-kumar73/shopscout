@@ -32,7 +32,21 @@ body {
 
 @media (max-width: 768px) {
   html, body {
-    touch-action: pan-y;
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .product-card {
+    contain: layout style !important;
+    transform: translateZ(0) !important;
+    -webkit-backface-visibility: hidden !important;
+    backface-visibility: hidden !important;
+  }
+}
+
+@media (hover: none) {
+  .product-card {
+    transition: none !important;
   }
 }
 

@@ -622,17 +622,17 @@
     </a>
   </div>
 
-  <!-- Core Application Scripts (Loaded immediately for instant render) -->
+  <!-- Cloud Database Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+
+  <!-- Core Application Scripts -->
   <script src="../js/main.js"></script>
   <script src="../js/navbar.js"></script>
   <script src="../js/products.js"></script>
   <script src="../js/cart.js"></script>
   <script src="../js/engagement.js"></script>
   <script src="../js/product-details.js"></script>
-
-  <!-- Cloud Sync Scripts (Non-blocking) -->
-  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script defer src="../js/firebase-config.js"></script>
 </body>
 </html>

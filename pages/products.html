@@ -550,6 +550,11 @@
     </a>
   </div>
 
+  <!-- Cloud Sync Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-config.js"></script>
+
   <!-- Core Application Scripts -->
   <script src="../js/main.js"></script>
   <script src="../js/navbar.js"></script>
@@ -557,11 +562,6 @@
   <script src="../js/cart.js"></script>
   <script src="../js/engagement.js"></script>
   <script src="../js/filter.js"></script>
-
-  <!-- Cloud Sync Scripts (Non-blocking) -->
-  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script defer src="../js/firebase-config.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const products = await ProductService.getAllProducts();

@@ -1,9 +1,9 @@
 // ShopScout Main JavaScript
 // Handles Cart, Wishlist, Compare, Theme, and App Utilities
 
-// Enable natural browser scroll restoration so users return to their exact scroll position when pressing Back
+// Manual scroll restoration avoids browser jumping to footer before dynamic products render
 if (typeof history !== 'undefined' && 'scrollRestoration' in history) {
-  history.scrollRestoration = 'auto';
+  history.scrollRestoration = 'manual';
 }
 
 const ShopScout = {
@@ -24,10 +24,77 @@ const ShopScout = {
     this.updateBadges();
     this.renderCompareDrawer();
     this.initSecretAdminShortcut();
+    this.initScrollRestoreListeners();
     window.addEventListener('storage', () => this.updateBadges());
     window.addEventListener('shopscout:cart_updated', () => this.updateBadges());
     window.addEventListener('shopscout:wishlist_updated', () => this.updateBadges());
     window.addEventListener('shopscout:compare_updated', () => this.updateBadges());
+  },
+
+  // Save scroll position and clicked product id before navigating to product details
+  saveScrollBeforeNavigate(productId) {
+    try {
+      const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      sessionStorage.setItem('shopscout_last_scroll_pos', String(scrollY));
+      sessionStorage.setItem('shopscout_scroll_page', window.location.pathname);
+      if (productId) {
+        sessionStorage.setItem('shopscout_last_product_id', String(productId));
+      }
+    } catch (e) {}
+  },
+
+  // Restore scroll position to clicked product card or previous scroll offset
+  restoreSavedScroll() {
+    try {
+      const savedPage = sessionStorage.getItem('shopscout_scroll_page');
+      const savedPos = sessionStorage.getItem('shopscout_last_scroll_pos');
+      const savedId = sessionStorage.getItem('shopscout_last_product_id');
+
+      if (!savedPage || savedPage !== window.location.pathname) {
+        return;
+      }
+
+      // Clear so fresh navigation does not auto-scroll
+      sessionStorage.removeItem('shopscout_scroll_page');
+      sessionStorage.removeItem('shopscout_last_scroll_pos');
+      sessionStorage.removeItem('shopscout_last_product_id');
+
+      const numPos = savedPos ? parseInt(savedPos, 10) : 0;
+
+      // Allow DOM to settle before positioning
+      requestAnimationFrame(() => {
+        if (savedId) {
+          const targetCard = document.querySelector(`.product-card[data-id="${savedId}"]`);
+          if (targetCard) {
+            targetCard.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+            return;
+          }
+        }
+        if (numPos > 0) {
+          window.scrollTo({ top: numPos, behavior: 'instant' });
+        }
+      });
+    } catch (e) {}
+  },
+
+  // Listen for clicks on products to save state before leaving page
+  initScrollRestoreListeners() {
+    document.addEventListener('click', (e) => {
+      const detailsLink = e.target.closest('a[href*="product-details.html"]');
+      const card = e.target.closest('.product-card');
+      if (detailsLink || card) {
+        let productId = card ? card.dataset.id : '';
+        if (!productId && detailsLink && detailsLink.href) {
+          const match = detailsLink.href.match(/[?&]id=([^&]+)/);
+          if (match) productId = decodeURIComponent(match[1]);
+        }
+        this.saveScrollBeforeNavigate(productId);
+      }
+    }, true);
+
+    window.addEventListener('pageshow', () => {
+      this.restoreSavedScroll();
+    });
   },
 
   // Secret Admin Portal Shortcut (Ctrl + Shift + A / Cmd + Shift + A)

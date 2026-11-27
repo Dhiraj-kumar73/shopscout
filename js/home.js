@@ -258,21 +258,37 @@ document.addEventListener("DOMContentLoaded", async function() {
     var isGlidingPaused = false;
     var glideResumeTimer = null;
     var glideSpeed = 1.0; // Steady, calm continuous glide
+    var cachedHalfScroll = 0;
+
+    function measureTrack() {
+      if (priceTrack) {
+        cachedHalfScroll = priceTrack.scrollWidth / 2;
+      }
+    }
+    measureTrack();
+    window.addEventListener("resize", measureTrack, { passive: true });
 
     function glideTick() {
-      if (!isGlidingPaused && priceTrack) {
-        var halfScroll = priceTrack.scrollWidth / 2;
-        if (halfScroll > 50) {
-          priceTrack.scrollLeft += glideSpeed;
-          // When scrolled past half the duplicate track, seamlessly loop without any stutter
-          if (priceTrack.scrollLeft >= halfScroll) {
-            priceTrack.scrollLeft -= halfScroll;
-          }
+      if (!isGlidingPaused && priceTrack && cachedHalfScroll > 50) {
+        priceTrack.scrollLeft += glideSpeed;
+        // When scrolled past half the duplicate track, seamlessly loop without any stutter
+        if (priceTrack.scrollLeft >= cachedHalfScroll) {
+          priceTrack.scrollLeft -= cachedHalfScroll;
         }
       }
       requestAnimationFrame(glideTick);
     }
     requestAnimationFrame(glideTick);
+
+    // Pause horizontal glider during vertical window scrolling so mobile CPU stays 100% free for butter-smooth vertical scroll
+    var windowScrollTimer = null;
+    window.addEventListener("scroll", function() {
+      isGlidingPaused = true;
+      if (windowScrollTimer) clearTimeout(windowScrollTimer);
+      windowScrollTimer = setTimeout(function() {
+        isGlidingPaused = false;
+      }, 200);
+    }, { passive: true });
 
     function pauseGlide() {
       isGlidingPaused = true;
@@ -473,6 +489,11 @@ document.addEventListener("DOMContentLoaded", async function() {
       window.executeHomeSearch(initialQ);
     }
   } catch(e) {}
+
+  // Restore scroll position if returning from product details
+  if (typeof ShopScout !== 'undefined' && typeof ShopScout.restoreSavedScroll === 'function') {
+    ShopScout.restoreSavedScroll();
+  }
 
   // Trust Pillars Marquee Touch Pause & Interaction Handler
   var trustSlider = document.getElementById("ss-trust-slider");

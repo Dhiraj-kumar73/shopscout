@@ -232,18 +232,54 @@ const ProductService = {
   },
 
   async getProductById(id) {
+    if (!id) return null;
+    const cleanId = String(id).trim();
+
+    // 1. Check in-memory cache first if available
+    if (this._cache && this._cache.length > 0) {
+      const foundInCache = this.findProductInList(this._cache, cleanId);
+      if (foundInCache) return foundInCache;
+    }
+
+    // 2. Check localStorage custom products
+    try {
+      const customKey = (typeof ShopScout !== 'undefined' && ShopScout?.KEYS?.CUSTOM_PRODUCTS) ? ShopScout.KEYS.CUSTOM_PRODUCTS : 'shopscout_custom_products';
+      const custom = JSON.parse(localStorage.getItem(customKey)) || [];
+      const foundInCustom = this.findProductInList(custom, cleanId);
+      if (foundInCustom) return this._sanitize(foundInCustom);
+    } catch (e) {}
+
+    // 3. Load catalog products
     const products = await this.getAllProducts();
-    let found = this.findProductInList(products, id);
-    if (!found && typeof ShopScoutFirebase !== 'undefined' && ShopScoutFirebase.isReady()) {
+    let found = this.findProductInList(products, cleanId);
+    if (found) return found;
+
+    // 4. Fetch directly from Cloud Firestore
+    if (typeof ShopScoutFirebase !== 'undefined') {
       try {
-        const cloudProd = await ShopScoutFirebase.getProductById(id);
+        const cloudProd = await ShopScoutFirebase.getProductById(cleanId);
         if (cloudProd) {
           found = this._sanitize(cloudProd);
           if (this._cache) this._cache.unshift(found);
+          return found;
         }
       } catch (e) {}
     }
-    return found;
+
+    // 5. Check local server API if running
+    try {
+      const apiRes = await fetch(`/api/products/${encodeURIComponent(cleanId)}`);
+      if (apiRes.ok) {
+        const serverProd = await apiRes.json();
+        if (serverProd && serverProd.id) {
+          found = this._sanitize(serverProd);
+          if (this._cache) this._cache.unshift(found);
+          return found;
+        }
+      }
+    } catch (e) {}
+
+    return null;
   },
 
   async getTrendingProducts(limit = 8) {
